@@ -9,6 +9,7 @@ A full-stack web application for searching trains and booking railway tickets on
 - [`docs/01-problem-discovery.md`](docs/01-problem-discovery.md) — problem definition and MVP scope
 - [`docs/02-requirements.md`](docs/02-requirements.md) — functional and non-functional requirements
 - [`docs/03-use-cases-business-rules.md`](docs/03-use-cases-business-rules.md) — use cases, business rules, and authorisation
+- [`docs/04-ui-ux-wireframes.md`](docs/04-ui-ux-wireframes.md) — user flows, wireframes, and UI states
 
 ## Purpose
 
