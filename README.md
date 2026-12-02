@@ -1,0 +1,35 @@
+# Railway Ticket Booking System
+
+A full-stack web application for searching trains and booking railway tickets online.
+
+## Status
+
+**Planning** — problem discovery is complete. No features, database schema, APIs, or authentication are implemented yet.
+
+See [`docs/01-problem-discovery.md`](docs/01-problem-discovery.md) for the problem definition and MVP scope.
+
+## Purpose
+
+Give passengers a simple way to find a train, pay, and receive a confirmed booking reference, and give operators a self-serve way to publish train inventory.
+
+## Repository structure
+
+```
+railway-ticket-booking/
+├── docs/       # problem discovery, decisions, design notes
+├── frontend/   # client application
+└── backend/    # server application
+```
+
+## Development approach
+
+- Documentation first: problem, scope, and decisions are written down before code.
+- Backend before frontend, so the client builds against a defined contract.
+- Small, reviewable commits; one concern per change.
+- No feature work until the current scope is approved.
+
+## Scope summary
+
+In scope: self-registration, train search, 100-seat capacity per train, multi-traveller booking, SSLCommerz sandbox payment, admin oversight.
+
+Out of scope: email, verification, password reset, cancellation, refunds, waitlist, seat classes, analytics.
