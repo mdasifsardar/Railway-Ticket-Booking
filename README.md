@@ -6,7 +6,8 @@ A full-stack web application for searching trains and booking railway tickets on
 
 **Planning** — problem discovery is complete. No features, database schema, APIs, or authentication are implemented yet.
 
-See [`docs/01-problem-discovery.md`](docs/01-problem-discovery.md) for the problem definition and MVP scope.
+- [`docs/01-problem-discovery.md`](docs/01-problem-discovery.md) — problem definition and MVP scope
+- [`docs/02-requirements.md`](docs/02-requirements.md) — functional and non-functional requirements
 
 ## Purpose
 
