@@ -12,6 +12,7 @@ A full-stack web application for searching trains and booking railway tickets on
 - [`docs/04-ui-ux-wireframes.md`](docs/04-ui-ux-wireframes.md) — user flows, wireframes, and UI states
 - [`docs/05-system-architecture.md`](docs/05-system-architecture.md) — stack, architecture, data flow, and deployment
 - [`docs/06-mongodb-no-holds.md`](docs/06-mongodb-no-holds.md) — **accepted decision:** MongoDB + allocation at payment; supersedes parts of 01–05
+- [`docs/07-tech-stack.md`](docs/07-tech-stack.md) — **canonical technology stack**
 
 ## Purpose
 

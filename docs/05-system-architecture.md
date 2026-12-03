@@ -5,7 +5,7 @@
 **Sources:** [`01`](01-problem-discovery.md) · [`02`](02-requirements.md) · [`03`](03-use-cases-business-rules.md) · [`04`](04-ui-ux-wireframes.md)
 **Document scope:** Technical architecture and stack decisions. No feature implementation, no full schema DDL, no API contract.
 
-> ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) — PostgreSQL/Prisma and the row-lock hold model are replaced by MongoDB and allocation at payment.
+> ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) and [`07-tech-stack.md`](07-tech-stack.md) — PostgreSQL/Prisma, the row-lock hold model, and the stack table in §2 are replaced. Where they conflict, `06` and `07` win.
 
 ---
 

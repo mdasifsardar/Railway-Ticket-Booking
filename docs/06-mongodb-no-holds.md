@@ -4,6 +4,8 @@
 **Status:** **Accepted** · 2026-12-03
 **Supersedes parts of:** [`01`](01-problem-discovery.md) · [`02`](02-requirements.md) · [`03`](03-use-cases-business-rules.md) · [`04`](04-ui-ux-wireframes.md) · [`05`](05-system-architecture.md)
 
+> ⚠️ **Stack choices are finalised in [`07-tech-stack.md`](07-tech-stack.md).** Where this document and `07` disagree on libraries, `07` wins.
+
 > Where this document and an earlier document disagree, **this document wins**. The exact superseded clauses are listed in §8.
 
 ---
@@ -17,7 +19,10 @@
 | D-03 | **No pre-payment seat hold.** Availability is checked, payment is taken, seats are allocated at confirmation. | 10-minute hold in `01`–`05` |
 | D-04 | A payment that arrives after the last seat is sold becomes **`paid_no_seats`** and creates a **refund obligation**. | `expired` booking releasing seats |
 | D-05 | Refunds are **never automatic**. Obligations are tracked and cleared manually by an admin. | `FR-PAY-08`, `BR-REF-02` |
-| D-06 | Runtime validation at every boundary is **mandatory**; Zod is not required, but a schema library is. | Zod-only framing in `05` |
+| D-06 | **Valibot** is the runtime validation library; validation at every boundary is mandatory. | Zod in `05` |
+| D-07 | **better-auth** owns registration, login, and sessions. | Hand-rolled JWT in `05` |
+| D-08 | **shadcn/ui** provides component primitives. | Unspecified in `05` |
+| D-09 | TanStack Query, React Hook Form, and pino are **removed**; native forms, server-component fetching, and platform logs replace them. | Listed in `05` |
 
 **Rationale for D-01/D-02:** team familiarity with MongoDB. Accepted cost: no foreign keys, no row locks, weaker typed access. Mitigated by `$jsonSchema` validators, a single `allocateSeats()` service, and unique indexes.
 
@@ -219,7 +224,7 @@ flowchart TD
 
 | ID | Item | Owner decision needed |
 |---|---|---|
-| O-01 | Final choice of runtime schema library (Valibot / ArkType / Zod). Required, not optional. | You |
+| O-01 | ~~Runtime schema library~~ — **resolved:** Valibot (see [`07`](07-tech-stack.md)). | Decided |
 | O-02 | SLA for clearing refund obligations (e.g. within 3 business days). | You |
 | O-03 | Whether `abandoned` bookings are deleted or retained for 24 h. | Default: retained, then marked |
 | O-04 | Whether to show "seats remaining" as an exact number or a band ("42+") given it is advisory. | Default: exact number |
