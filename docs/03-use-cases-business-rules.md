@@ -5,6 +5,8 @@
 **Sources:** [`01-problem-discovery.md`](01-problem-discovery.md) · [`02-requirements.md`](02-requirements.md)
 **Document scope:** Behavioural contracts — actors, flows, business rules, authorisation. No schema, API, or code.
 
+> ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) — the hold/expiry model is replaced by allocation at payment plus a refund-obligation ledger.
+
 ---
 
 ## Conventions

@@ -5,6 +5,8 @@
 **Source:** [`01-problem-discovery.md`](01-problem-discovery.md)
 **Document scope:** Functional and non-functional requirements only. No database schema, API contracts, or code.
 
+> ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) — seat holds are replaced by allocation at payment. See `06` §8 for the exact requirement mapping.
+
 ---
 
 ## Conventions

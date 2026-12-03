@@ -5,6 +5,8 @@
 **Sources:** [`01-problem-discovery.md`](01-problem-discovery.md) · [`02-requirements.md`](02-requirements.md) · [`03-use-cases-business-rules.md`](03-use-cases-business-rules.md)
 **Document scope:** Information architecture, user flows, low-fidelity wireframes, and UI states. No production UI code.
 
+> ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) — the countdown and `pending`/`expired` states are replaced by `awaiting_payment` and a sold-out-after-payment state.
+
 ---
 
 ## 1. Design principles

@@ -4,6 +4,8 @@
 **Status:** Planning
 **Document scope:** Problem definition, users, goals, boundaries, MVP scope. No database or API design.
 
+> ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) — MongoDB and allocation-at-payment replace the 10-minute hold model. Where they conflict, `06` wins.
+
 ---
 
 ## 0. Context
