@@ -19,7 +19,7 @@
 | D-03 | **No pre-payment seat hold.** Availability is checked, payment is taken, seats are allocated at confirmation. | 10-minute hold in `01`–`05` |
 | D-04 | A payment that arrives after the last seat is sold becomes **`paid_no_seats`** and creates a **refund obligation**. | `expired` booking releasing seats |
 | D-05 | Refunds are **never automatic**. Obligations are tracked and cleared manually by an admin. | `FR-PAY-08`, `BR-REF-02` |
-| D-06 | **Valibot** is the runtime validation library; validation at every boundary is mandatory. | Zod in `05` |
+| D-06 | Validation is **hand-written** at every boundary; no schema library (no Zod, no Valibot). | Zod/Valibot framing in `05` |
 | D-07 | **better-auth** owns registration, login, and sessions. | Hand-rolled JWT in `05` |
 | D-08 | **shadcn/ui** provides component primitives. | Unspecified in `05` |
 | D-09 | TanStack Query, React Hook Form, and pino are **removed**; native forms, server-component fetching, and platform logs replace them. | Listed in `05` |
@@ -224,7 +224,7 @@ flowchart TD
 
 | ID | Item | Owner decision needed |
 |---|---|---|
-| O-01 | ~~Runtime schema library~~ — **resolved:** Valibot (see [`07`](07-tech-stack.md)). | Decided |
+| O-01 | ~~Runtime schema library~~ — **resolved:** none; hand-written validators (see [`07`](07-tech-stack.md)). | Decided |
 | O-02 | SLA for clearing refund obligations (e.g. within 3 business days). | You |
 | O-03 | Whether `abandoned` bookings are deleted or retained for 24 h. | Default: retained, then marked |
 | O-04 | Whether to show "seats remaining" as an exact number or a band ("42+") given it is advisory. | Default: exact number |

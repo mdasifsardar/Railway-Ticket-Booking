@@ -29,7 +29,7 @@ This is the single source of truth for technology choices. If another document n
 | MongoDB | Database |
 | MongoDB Atlas | Managed hosting |
 | better-auth | Registration, login, sessions |
-| Valibot | Runtime validation |
+| Hand-written validators | Runtime input validation (no library) |
 
 ### Payments
 
@@ -59,17 +59,18 @@ This is the single source of truth for technology choices. If another document n
 
 | Removed | Replacement |
 |---|---|
+| **Valibot** | Hand-written validators in `lib/validation` |
 | **TanStack Query** | Next.js server components + native `fetch`; one small polling hook for payment status |
-| **React Hook Form** | Native `<form>` elements + Valibot schemas; local state only where genuinely needed |
+| **React Hook Form** | Native `<form>` elements; local state where genuinely needed |
 | **pino** | Platform logs (Vercel) with plain structured `console` output |
 
-**Why these removals are safe:** there is no cache layer to coordinate, the largest form has a handful of fields, and Vercel already captures stdout. None of the three was load-bearing.
+**Why these removals are safe:** there is no cache layer to coordinate, the largest form has a handful of fields, and Vercel already captures stdout. Validation is *not* removed — only the library is.
 
 ---
 
 ## 3. Explicitly not used
 
-Zod · Prisma · PostgreSQL · Neon · Supabase · Redis · Docker · Kubernetes · GraphQL · microservices · message queues · email/SMS providers · component libraries other than shadcn.
+Zod · Valibot · Prisma · PostgreSQL · Neon · Supabase · Redis · Docker · Kubernetes · GraphQL · microservices · message queues · email/SMS providers · component libraries other than shadcn.
 
 ---
 
@@ -81,14 +82,31 @@ Zod · Prisma · PostgreSQL · Neon · Supabase · Redis · Docker · Kubernetes
 | better-auth is cookie-based | Frontend and API must share one registrable domain, or `/api/*` must be proxied |
 | RBAC is still custom | better-auth has no concept of "operator owns this train" |
 | MongoDB has no foreign keys | Referential checks live in the application; `$jsonSchema` validates shape |
-| Valibot is mandatory at every boundary | Request bodies, query params, and payment callbacks |
+| **No validation library** | Every request body, query param, and payment callback needs an explicit guard function; there is no schema to share or infer types from |
 | No pino | Log request id, route, status, and duration via `console`; never log secrets |
 | No TanStack Query | Server components fetch; client polling is a single hook, not a library |
-| No React Hook Form | Validate on submit with Valibot; show field errors from the same schema |
+| No React Hook Form | Validate on submit with a hand-written guard; map errors to fields manually |
 
 ---
 
-## 5. Decision log
+## 5. Validation rules without a library
+
+Since no schema library is used, these are the minimum guards that must exist. Missing one is a defect, not a style issue.
+
+| Boundary | Must check |
+|---|---|
+| Register / login | Email shape, password length ≥ 8, required fields |
+| Create booking | `quantity` is an integer in `[1, 100]`; traveller name non-empty; age integer in `[1, 120]`; schedule id is a valid ObjectId |
+| Payment callback | `tran_id` matches a booking reference; amount equals booking total exactly; status is a known value |
+| Schedule create/edit | Departure < arrival; fare is a positive integer in BDT; origin ≠ destination |
+| Search | Origin/destination are valid ObjectIds; date parses and is not in the past |
+| Admin actions | Target id valid; role is not `admin` |
+
+**Required helper shape:** `validateX(input): { ok: true, value: T } | { ok: false, errors: Record<string, string> }`, with a unit test per guard.
+
+---
+
+## 6. Decision log
 
 | # | Decision | Date |
 |---|---|---|
@@ -96,6 +114,7 @@ Zod · Prisma · PostgreSQL · Neon · Supabase · Redis · Docker · Kubernetes
 | T-02 | MongoDB Atlas replaces PostgreSQL | 2026-12-03 |
 | T-03 | better-auth replaces hand-rolled JWT | 2026-12-03 |
 | T-04 | shadcn/ui for components | 2026-12-03 |
-| T-05 | Valibot replaces Zod | 2026-12-04 |
+| T-05 | Remove Zod; no schema library | 2026-12-04 |
 | T-06 | Remove TanStack Query, React Hook Form, pino | 2026-12-04 |
 | T-07 | Vercel hosting, separate client and server deployments | 2026-12-03 |
+| T-08 | Remove Valibot; use hand-written validators | 2026-12-04 |
