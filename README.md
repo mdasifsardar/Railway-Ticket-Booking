@@ -14,6 +14,7 @@ A full-stack web application for searching trains and booking railway tickets on
 - [`docs/06-mongodb-no-holds.md`](docs/06-mongodb-no-holds.md) — **accepted decision:** MongoDB + allocation at payment; supersedes parts of 01–05
 - [`docs/06-database-design.md`](docs/06-database-design.md) — collections, indexes, validators, and booking invariants
 - [`docs/07-tech-stack.md`](docs/07-tech-stack.md) — **canonical technology stack**
+- [`docs/07-api-contracts.md`](docs/07-api-contracts.md) — REST endpoints, auth rules, validation, and responses
 
 ## Purpose
 
