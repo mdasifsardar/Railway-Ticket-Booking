@@ -77,11 +77,11 @@ flowchart LR
 | FR-SEAT-05 Seat numbers | UC-S-02 | AC-S02-02 | US-06-03 | T-06-03-02/03 | S7 | M7 | Covered |
 | FR-SEAT-06 Max 100 | UC-S-02 | AC-S02-11 | US-06-03 | T-06-03-02 | S7 | M7 | Covered |
 | FR-BOOK-01 Create booking | UC-P-05 | AC-P05-01/08 | US-05-01 | T-05-01-01 | S5 | M5 | Covered |
-| FR-BOOK-02 Quantity bounds | UC-P-04/05 | AC-P04-03, AC-P05-06 | US-05-01/03 | T-05-01-02, T-05-03-01 | S5 | M5 | Covered (advisory availability, **G-10**) |
+| FR-BOOK-02 Quantity bounds | UC-P-04/05 | AC-P04-03, AC-P05-06 | US-05-01/03 | T-05-01-02, T-05-03-01 | S5 | M5 | Covered (advisory availability) |
 | FR-BOOK-03 No per-person cap | UC-P-04/05 | AC-P04-07, AC-P05-09 | US-05-01 | T-05-01-01 | S5 | M5 | Covered |
 | FR-BOOK-04 Traveller details | UC-P-05 | AC-P05-03/04/05 | US-05-01/03 | T-05-01-03, T-05-03-02 | S5 | M5 | Covered |
 | FR-BOOK-05 Total = fare × qty | UC-P-05 | AC-G-06, AC-P05-01 | US-05-01 | T-05-01-01 | S5 | M5 | Covered |
-| FR-BOOK-06 Statuses | UC-P-05 | AC-P05-01, AC-S02, AC-S01 | US-05-01, US-06-03 | T-05-01-01, T-06-03-* | S5, S7 | M5, M7 | Superseded set |
+| FR-BOOK-06 Statuses | UC-P-05 | AC-P05-01, AC-S02, AC-S01 | US-05-01, US-06-03 | T-05-01-01, T-06-03-* | S5, S7 | M5, M7 | Covered (current status set) |
 | FR-BOOK-07 Reference | UC-P-05 | AC-P05-11 | US-05-01 | T-05-01-01 | S5 | M5 | Covered |
 | FR-BOOK-08 10-minute expiry | UC-S-01 | AC-S01-01…06 | US-06-05 | T-06-05-01 | S8 | M8 | **Superseded** |
 | FR-BOOK-09 Final-sale notice | UC-P-05 | AC-P09-03 | US-05-03 | T-05-03-03 | S5 | M5 | Covered |
@@ -93,7 +93,7 @@ flowchart LR
 | FR-PAY-05 Confirm + tickets | UC-S-02 | AC-S02-01…03 | US-06-03 | T-06-03-01/03 | S7 | M7 | Covered |
 | FR-PAY-06 Failure handling | UC-P-06, UC-S-02 | AC-S02-08/09/14 | US-06-03 | T-06-03-04 | S7 | M7 | Covered, with **G-07** open |
 | FR-PAY-07 Return URL informational | UC-P-06 | AC-P06-08 | US-06-04 | T-06-04-01 | S8 | M8 | Covered |
-| FR-PAY-08 No refunds | UC-S-03 | AC-S03-01…09 | US-07-03 | T-07-03-* | S8 | M8 | Amended: manual ledger (`D-05`) |
+| FR-PAY-08 No automatic refunds | UC-S-03 | AC-S03-01…09 | US-07-03 | T-07-03-* | S8 | M8 | Amended: manual ledger (`D-05`) |
 | FR-TKT-01 One ticket per traveller | UC-P-07 | AC-P07-02 | US-06-03/04 | T-06-03-03, T-06-04-02 | S7–S8 | M7, M8 | Covered |
 | FR-TKT-02 On-screen only | UC-P-07 | AC-P07-01/08 | US-06-04 | T-06-04-02 | S8 | M8 | Covered |
 | FR-TKT-03 Immutable | UC-P-07 | AC-P07-07 | US-06-04 | T-06-04-02 | S8 | M8 | Covered |
@@ -115,7 +115,7 @@ flowchart LR
 |---|---|---|---|---|
 | NFR-SEC-01 HTTPS | Vercel TLS, HTTP redirect | US-09-02 | S10 | Covered by platform config |
 | NFR-SEC-02 Password hashing | better-auth `accounts`; AC-G-10 | US-02-01 | S1 | Covered |
-| NFR-SEC-03 Signed expiring tokens | Cookie session via better-auth | US-02-01/02 | S1 | **Conflict**: wording assumes JWT (`G-11`) |
+| NFR-SEC-03 Session validation | better-auth session lookup; httpOnly cookie; AC-P02-01 | US-02-01/02 | S1 | Covered |
 | NFR-SEC-04 Server-side authorisation | AC-G-04, AC-P07-05 | US-02-03 | S1 | Covered |
 | NFR-SEC-05 Input validation | AC-G-05, AC-P01-05, AC-O01-03 | US-08-01 | S0 | Covered |
 | NFR-SEC-06 Secrets | AC-G-08, `.env.example` | US-01-02 | S0 | Covered |
@@ -131,7 +131,7 @@ flowchart LR
 | NFR-REL-01 No oversell | AC-S02-10/11, AC-F-05 | US-06-03 | S7 | Covered |
 | NFR-REL-02 Idempotent IPN | AC-S02-04/12 | US-06-02 | S7 | Covered |
 | NFR-REL-03 Atomic transitions | AC-S02-09 | US-06-03 | S7 | Covered |
-| NFR-REL-04 Expiry job | AC-S01-01…06 | US-06-05 | S8 | **Conflict**: expiry removed (`G-11`) |
+| NFR-REL-04 Expiry job | AC-S01-01…06 | US-06-05 | S8 | **Superseded**: no expiry (`D-03`) |
 | NFR-REL-05 Reconciliation | AC-S01-04, refund queue | US-06-05, US-07-03 | S8 | Partial: gated by `O-03` |
 | NFR-REL-06 Totals reconcile | AC-S02-03 | US-06-03 | S7 | Covered |
 | NFR-REL-07 No permanent lock | AC-S01-02 | US-05-01, US-06-03 | S5, S7 | Covered |
@@ -159,7 +159,7 @@ flowchart LR
 | NFR-MAINT-07 Safe structured logs | T-01-04-02, T-08-02-03 | US-01-04, US-08-02 | S0, S4 | Covered |
 | NFR-MAINT-08 Small commits | Process | All | All | Partial: practice, not enforceable |
 
-**NFR summary:** 34 fully covered, 7 partial, 4 conflicting.
+**NFR summary:** 35 fully covered, 7 partial, 2 conflicting, 1 superseded.
 
 ---
 
@@ -208,7 +208,7 @@ flowchart LR
 | Group | Count | Covered by stories | Deferred / not built | Notes |
 |---|---|---|---|---|
 | Functional | 74 | 70 MVP | 4 cancellation | Some clauses superseded but replaced |
-| Non-functional | 45 | 34 full | 7 partial, 4 conflict | See §4 |
+| Non-functional | 45 | 35 full | 7 partial, 2 conflict, 1 superseded | See §4 |
 
 ### 6.2 Orphan and partial findings
 
@@ -224,8 +224,8 @@ flowchart LR
 | **G-07** | Conflict | Valid IPN for `failed/abandoned` has no outcome | US-06-03 | Decide before S7; blocks release |
 | **G-08** | Unresolved | `O-03` cleanup age and ticket retention | US-06-05 | Decide or descope |
 | **G-09** | Unresolved | `O-02` refund SLA | US-07-03 | No SLA claim |
-| **G-10** | Conflict | `FR-BOOK-02` implies a guarantee the no-hold model cannot give | US-05-01 | Amend wording; keep advisory check |
-| **G-11** | Obsolete | `FR-SEAT-03/04`, `FR-BOOK-08`, `NFR-REL-04`, `NFR-SEC-03` describe holds/JWT | Several | Mark superseded in `02` |
+| **G-10** | Resolved | `FR-BOOK-02` now states availability is advisory | US-05-01 | Closed 2026-12-06 |
+| **G-11** | Resolved | `FR-SEAT-02…04`, `FR-BOOK-08`, and `NFR-REL-04` are marked Superseded; `NFR-SEC-03` now describes better-auth sessions | Several | Closed 2026-12-06 |
 | **G-12** | Conflict | `FR-SCH-07`/`FR-STN-06` mention deletion; no delete route | US-03-01/04 | Treat deactivation as the capability |
 | **G-13** | Missing decision | `payments.status = mismatch` money consequence | US-06-02 | Decide before S7; blocks release |
 | **G-14** | Unresolved | Purchaser phone (`Q-01`), duplicate travellers (`UX-Q2`) | US-05-01/03 | Leave undefined; do not add silently |

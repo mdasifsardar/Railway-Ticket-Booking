@@ -29,7 +29,7 @@
 | No password reset | Login page must not offer "forgot password"; support text says accounts cannot be recovered. |
 | No email verification | Registration completes immediately and routes straight into the app. |
 | No seat map | No seat picker; quantity control only, seat numbers revealed at confirmation. |
-| 10-minute hold | A persistent countdown on checkout and payment-return screens. |
+| 10-minute hold | ⚠️ Superseded: no seats are held, so no countdown exists on checkout or payment-return screens (`06` §3). |
 | Final sale | Policy banner before payment and on every ticket. |
 | English only | All copy in English; no localisation machinery. |
 | BDT + Asia/Dhaka | `৳ 1,250` and `12 Dec 2026, 08:30` formats everywhere. |
@@ -113,6 +113,8 @@ Admin (requires auth)
 
 ### 5.1 Primary booking flow
 
+> **Superseded details:** the `pending` status, the countdown, and the "seats released" branches below are legacy. The accepted flow creates an `awaiting_payment` booking with no hold and allocates seats after a validated payment (`06` §3, §6).
+
 ```mermaid
 flowchart TD
     A[Home / Search] --> B{Origin = destination?}
@@ -162,6 +164,8 @@ flowchart TD
 > No "forgot password" link anywhere. A short note explains that accounts cannot be recovered in this version.
 
 ### 5.3 Booking status → UI state
+
+> **Superseded:** the statuses and copy below are legacy. The current status set is `awaiting_payment`, `confirmed`, `failed`, `abandoned`, `paid_no_seats`, `refunded`, and reserved `cancelled` (`06` §3).
 
 ```mermaid
 stateDiagram-v2
@@ -395,6 +399,8 @@ flowchart TD
 
 ### SCR-PAX-04 — My bookings
 
+> ⚠️ **Superseded example:** the "Pending / 06:12 left to pay" entry below is legacy. The current status is `awaiting_payment` with a Pay action and no time remaining (`06` §3).
+
 ```
 +----------------------------------+
 | My bookings                      |
@@ -521,13 +527,15 @@ Rules: never replace the whole page with a spinner after the first load; keep th
 | Server / network | Global toast or page | "Something went wrong. Please try again." | Retry |
 | Rate limited | Login / register | "Too many attempts. Wait a minute and try again." | Wait |
 
+> **Superseded copy:** "Booking expired and seats released" no longer applies. A validated payment that finds no seats shows the `paid_no_seats` notice with refund status (`04-acceptance-criteria` §7.1).
+
 ### 7.4 Success states
 
 | Action | Feedback |
 |---|---|
 | Registered | Toast "Account created" → routed into role home |
 | Logged in | Routed to intended page or role home |
-| Booking created | Countdown begins; auto-redirect to payment |
+| Booking created | Redirect to payment; no countdown because no seats are held |
 | Payment confirmed | Full confirmation screen, not just a toast |
 | Schedule saved | Toast "Schedule published" + row appears in list |
 | User deactivated | Row badge flips to Inactive + toast |
@@ -539,10 +547,10 @@ Rules: never replace the whole page with a spinner after the first load; keep th
 
 | Component | Behaviour |
 |---|---|
-| **Status badge** | Four variants matching booking status; always text + icon, never colour alone. |
+| **Status badge** | Variants matching booking status (`awaiting_payment`, `confirmed`, `failed`, `abandoned`, `paid_no_seats`, `refunded`); always text + icon, never colour alone. |
 | **Availability chip** | `42 seats` (neutral), `3 seats` (amber), `Sold out` (grey). |
 | **Final-sale notice** | Persistent inline banner on checkout, payment, and ticket screens. |
-| **Countdown** | mm:ss, updates every second, turns amber under 2 minutes. |
+| **Countdown** | ⚠️ Superseded: no hold exists, so no countdown component is built (`06` §3). |
 | **Quantity stepper** | `− 2 +` with max = seats remaining; disables at bounds. |
 | **Confirm dialog** | Used only for destructive actions: deactivate operator, deactivate schedule. States consequences. |
 | **Copy control** | Copies reference; announces "Copied" for screen readers. |
@@ -552,7 +560,7 @@ Rules: never replace the whole page with a spinner after the first load; keep th
 
 - Route groups: public, auth, passenger, operator, admin — each with its own layout and guard.
 - Server state is fetched per route; no global store for bookings or schedules.
-- Only genuinely local UI state (quantity, form fields, countdown) lives in component state.
+- Only genuinely local UI state (quantity, form fields) lives in component state.
 - The payment return screen must **poll** booking status; it cannot trust the redirect alone.
 - Optimistic updates are limited to admin toggles; bookings are always server-confirmed.
 - One shared API client handles 401/403 by redirecting once, not per component.

@@ -5,7 +5,7 @@
 **Source:** [`01-problem-discovery.md`](01-problem-discovery.md)
 **Document scope:** Functional and non-functional requirements only. No database schema, API contracts, or code.
 
-> ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) — seat holds are replaced by allocation at payment. See `06` §8 for the exact requirement mapping.
+> ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) — seat holds are replaced by allocation at payment. Rows fully replaced by that decision carry Status `Superseded`; their original text is retained for history. See `06` §8 for the exact requirement mapping.
 
 ---
 
@@ -15,7 +15,7 @@
 |---|---|
 | **ID** | `FR-<AREA>-<nn>` for functional, `NFR-<AREA>-<nn>` for non-functional |
 | **Priority** | `P0` must ship · `P1` should ship · `P2` optional |
-| **Status** | `MVP` in current scope · `Deferred` specified but not implemented |
+| **Status** | `MVP` in current scope · `Deferred` specified but not implemented · `Superseded` replaced by an accepted decision |
 
 **Scope note:** the brief asks for a Cancellation section. Cancellation is explicitly out of scope in `01-problem-discovery.md`, so those requirements are specified below and marked **Deferred** — they are a future contract, not MVP work.
 
@@ -76,10 +76,10 @@
 
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
-| FR-SEAT-01 | Seats remaining = 100 − (confirmed seats + seats held by unexpired pending bookings). | P0 | MVP |
-| FR-SEAT-02 | Seats are reserved atomically when a booking is created; two concurrent bookings cannot claim the same seat. | P0 | MVP |
-| FR-SEAT-03 | A pending booking holds its seats for **10 minutes**; after expiry the seats are released automatically. | P0 | MVP |
-| FR-SEAT-04 | Seats held by a failed or abandoned payment are released. | P0 | MVP |
+| FR-SEAT-01 | Seats remaining = `seatsTotal − seatsSold`; `seatsSold` counts confirmed seats only. | P0 | MVP |
+| FR-SEAT-02 | Seats are reserved atomically when a booking is created; two concurrent bookings cannot claim the same seat. | P0 | Superseded |
+| FR-SEAT-03 | A pending booking holds its seats for **10 minutes**; after expiry the seats are released automatically. | P0 | Superseded |
+| FR-SEAT-04 | Seats held by a failed or abandoned payment are released. | P0 | Superseded |
 | FR-SEAT-05 | Seat numbers are assigned sequentially at confirmation and are unique within a schedule. | P0 | MVP |
 | FR-SEAT-06 | No schedule may ever exceed 100 allocated seats. | P0 | MVP |
 
@@ -88,28 +88,28 @@
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
 | FR-BOOK-01 | An authenticated passenger can create a booking for a schedule. | P0 | MVP |
-| FR-BOOK-02 | A booking may contain 1 to the number of seats currently available. | P0 | MVP |
+| FR-BOOK-02 | A booking may contain 1 to the number of seats currently available; availability is advisory before payment. | P0 | MVP |
 | FR-BOOK-03 | There is no per-person ticket limit; a passenger may buy as many tickets as are available. | P0 | MVP |
 | FR-BOOK-04 | Each ticket in a booking carries its own traveller name and age; the purchaser may differ from the travellers. | P0 | MVP |
 | FR-BOOK-05 | Booking total = fare × quantity, expressed in BDT. | P0 | MVP |
-| FR-BOOK-06 | A booking has a status: `pending`, `confirmed`, `expired`, or `failed`. | P0 | MVP |
+| FR-BOOK-06 | A booking has a status: `awaiting_payment`, `confirmed`, `failed`, `abandoned`, `paid_no_seats`, `refunded`, or `cancelled` (reserved). | P0 | MVP |
 | FR-BOOK-07 | Every booking receives a unique, human-readable reference. | P0 | MVP |
-| FR-BOOK-08 | A `pending` booking expires 10 minutes after creation if payment is not confirmed. | P0 | MVP |
-| FR-BOOK-09 | The booking page states clearly that tickets are final sale — no cancellation, no refund. | P0 | MVP |
+| FR-BOOK-08 | A `pending` booking expires 10 minutes after creation if payment is not confirmed. | P0 | Superseded |
+| FR-BOOK-09 | The booking page states clearly that tickets are final sale — no cancellation and no change-of-mind refund; a paid booking that cannot be seated creates a manual refund obligation. | P0 | MVP |
 | FR-BOOK-10 | A passenger can view only their own bookings; an admin can view all. | P0 | MVP |
 
 ## 1.7 Payment
 
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
-| FR-PAY-01 | A pending booking can start an **SSLCommerz sandbox** payment for the exact booking total. | P0 | MVP |
+| FR-PAY-01 | An `awaiting_payment` booking can start an **SSLCommerz sandbox** payment for the exact booking total. | P0 | MVP |
 | FR-PAY-02 | The passenger is redirected to SSLCommerz's hosted payment page; the system never handles card data. | P0 | MVP |
 | FR-PAY-03 | Payment success is accepted only after the IPN is validated against SSLCommerz and matches the booking reference and amount. | P0 | MVP |
 | FR-PAY-04 | IPN handling is idempotent: a duplicate or retried notification cannot confirm a booking twice or issue duplicate tickets. | P0 | MVP |
-| FR-PAY-05 | On verified success, the booking becomes `confirmed`, seats stay allocated, and tickets are issued. | P0 | MVP |
-| FR-PAY-06 | On failure, cancellation, or expiry, the booking becomes `failed`/`expired` and its seats are released. | P0 | MVP |
+| FR-PAY-05 | On verified success, the booking becomes `confirmed`, seats are allocated in the same transaction, and tickets are issued. | P0 | MVP |
+| FR-PAY-06 | On failure or abandonment, the booking becomes `failed`/`abandoned`; no seat was held. A validated payment that cannot be seated becomes `paid_no_seats` with a refund obligation. | P0 | MVP |
 | FR-PAY-07 | The browser return URL is treated as informational only; it never confirms a booking by itself. | P0 | MVP |
-| FR-PAY-08 | No refunds are issued, in MVP or afterwards, by this system. | P0 | MVP |
+| FR-PAY-08 | No refunds are issued automatically, in MVP or afterwards. A paid booking that cannot be seated creates a manual obligation cleared by an admin. | P0 | MVP |
 
 ## 1.8 Tickets
 
@@ -164,7 +164,7 @@
 |---|---|---|
 | NFR-SEC-01 | All traffic is served over HTTPS; HTTP is redirected. | P0 |
 | NFR-SEC-02 | Passwords are stored only as a strong salted hash (bcrypt or Argon2); plaintext is never logged or stored. | P0 |
-| NFR-SEC-03 | Access tokens are signed, expire, and are validated on every protected request; the signing secret comes from the environment. | P0 |
+| NFR-SEC-03 | Sessions are validated on every protected request through better-auth; cookies are httpOnly, Secure, and SameSite=Lax; no bearer token is used. | P0 |
 | NFR-SEC-04 | Authorisation is enforced server-side on every endpoint, including per-operator ownership checks — never only in the UI. | P0 |
 | NFR-SEC-05 | All input is validated and all database access is parameterised to prevent injection. | P0 |
 | NFR-SEC-06 | Secrets are never committed; `.env` is ignored and only `.env.example` is tracked. | P0 |
@@ -189,11 +189,11 @@
 |---|---|---|
 | NFR-REL-01 | No overselling: seat allocation is transactional and safe under concurrent booking attempts. | P0 |
 | NFR-REL-02 | IPN processing is idempotent; repeated or out-of-order notifications leave consistent state. | P0 |
-| NFR-REL-03 | Booking status transitions are atomic; no booking can be both `confirmed` and `expired`. | P0 |
-| NFR-REL-04 | Expired pending bookings are released reliably — via a scheduled job with a lazy check as fallback. | P0 |
-| NFR-REL-05 | A payment that succeeded at the provider can always be reconciled to a confirmed booking, even if the IPN arrives late. | P0 |
+| NFR-REL-03 | Booking status transitions are atomic; no booking can be both `confirmed` and `paid_no_seats`. | P0 |
+| NFR-REL-04 | Expired pending bookings are released reliably — via a scheduled job with a lazy check as fallback. | P0 | Superseded |
+| NFR-REL-05 | A payment that succeeded at the provider can always be reconciled to a confirmed booking or a `paid_no_seats` obligation, even if the IPN arrives late. | P0 |
 | NFR-REL-06 | Booking totals always equal the sum of their tickets' fares. | P0 |
-| NFR-REL-07 | Failures during payment or expiry never leave seats permanently locked. | P0 |
+| NFR-REL-07 | Failures during payment or allocation never leave seats permanently locked. | P0 |
 
 ## 2.4 Scalability
 

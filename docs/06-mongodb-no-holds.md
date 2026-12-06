@@ -14,15 +14,15 @@
 
 | # | Decision | Replaces |
 |---|---|---|
-| D-01 | **MongoDB** (Atlas) is the database. | PostgreSQL in `05` |
-| D-02 | The official **MongoDB Node driver** with `$jsonSchema` collection validators; no Prisma. | Prisma in `05` |
-| D-03 | **No pre-payment seat hold.** Availability is checked, payment is taken, seats are allocated at confirmation. | 10-minute hold in `01`–`05` |
+| D-01 | **MongoDB** (Atlas) is the database. | PostgreSQL in the earlier draft |
+| D-02 | The official **MongoDB Node driver** with `$jsonSchema` collection validators; no Prisma. | Prisma in the earlier draft |
+| D-03 | **No pre-payment seat hold.** Availability is checked, payment is taken, seats are allocated at confirmation. | 10-minute hold in `01`–`04` |
 | D-04 | A payment that arrives after the last seat is sold becomes **`paid_no_seats`** and creates a **refund obligation**. | `expired` booking releasing seats |
 | D-05 | Refunds are **never automatic**. Obligations are tracked and cleared manually by an admin. | `FR-PAY-08`, `BR-REF-02` |
-| D-06 | Validation is **hand-written** at every boundary; no schema library (no Zod, no Valibot). | Zod/Valibot framing in `05` |
-| D-07 | **better-auth** owns registration, login, and sessions. | Hand-rolled JWT in `05` |
-| D-08 | **shadcn/ui** provides component primitives. | Unspecified in `05` |
-| D-09 | TanStack Query, React Hook Form, and pino are **removed**; native forms, server-component fetching, and platform logs replace them. | Listed in `05` |
+| D-06 | Validation is **hand-written** at every boundary; no schema library (no Zod, no Valibot). | Zod/Valibot framing in the earlier draft |
+| D-07 | **better-auth** owns registration, login, and sessions. | Hand-rolled JWT in the earlier draft |
+| D-08 | **shadcn/ui** provides component primitives. | Unspecified in the earlier draft |
+| D-09 | TanStack Query, React Hook Form, and pino are **removed**; native forms, server-component fetching, and platform logs replace them. | Listed in the earlier draft |
 
 **Rationale for D-01/D-02:** team familiarity with MongoDB. Accepted cost: no foreign keys, no row locks, weaker typed access. Mitigated by `$jsonSchema` validators, a single `allocateSeats()` service, and unique indexes.
 
@@ -56,7 +56,7 @@ stateDiagram-v2
     [*] --> awaiting_payment: booking created (no seats held)
     awaiting_payment --> confirmed: payment validated + seats allocated
     awaiting_payment --> failed: payment declined / cancelled
-    awaiting_payment --> abandoned: never paid (24h cleanup)
+    awaiting_payment --> abandoned: never paid (cleanup policy open, O-03)
     awaiting_payment --> paid_no_seats: payment validated, allocation failed
     paid_no_seats --> refunded: admin clears obligation
     confirmed --> [*]
@@ -70,7 +70,7 @@ stateDiagram-v2
 | `awaiting_payment` | 0 | Passenger is on the payment page |
 | `confirmed` | yes | Paid and seated |
 | `failed` | 0 | Provider declined or passenger cancelled |
-| `abandoned` | 0 | Never paid; cleaned up after 24 h |
+| `abandoned` | 0 | Never paid; cleanup policy is open (`O-03`) |
 | `paid_no_seats` | 0 | **Paid, but full** → refund obligation |
 | `refunded` | 0 | Obligation cleared by an admin |
 
@@ -101,10 +101,12 @@ findOneAndUpdate(
 sequenceDiagram
     participant API
     participant DB as MongoDB
-    API->>DB: Validate IPN with SSLCommerz
+    API->>API: Validate IPN with SSLCommerz (outside transaction)
     API->>DB: startTransaction
-    API->>DB: booking = findOneAndUpdate({status: awaiting_payment}, {status: confirming})
-    Note over API,DB: null → already handled (idempotent exit)
+    API->>DB: insert payments {status: "validated"} — unique providerTxnId
+    Note over API,DB: duplicate key → already processed (idempotent exit)
+    API->>DB: booking = findOneAndUpdate({status: awaiting_payment})
+    Note over API,DB: null → already handled; abort with no state change
     API->>DB: schedule = findOneAndUpdate($expr guard, $inc seatsSold)
     alt schedule is null (full)
         API->>DB: booking.status = paid_no_seats
@@ -116,13 +118,15 @@ sequenceDiagram
     API->>DB: commit
 ```
 
+> There is no intermediate `confirming` status. The booking status set is fixed in `06-database-design` §6; idempotency comes from the unique `payments.providerTxnId`, the partial unique validated-payment index, and the `awaiting_payment` guard.
+
 | Concern | Mechanism |
 |---|---|
 | Idempotency | `booking.status` transitions only from `awaiting_payment`; duplicate IPNs exit early |
-| Duplicate IPC | unique index `payments.providerTxnId` |
+| Duplicate IPN | unique index `payments.providerTxnId` |
 | Partial failure | Multi-document transaction; Atlas replica set supports it |
 | Duplicate seats | computed from `seatsSold`, plus unique index `tickets {scheduleId, seatNumber}` |
-| Schema drift | `$jsonSchema` validators on all five collections |
+| Schema drift | `$jsonSchema` validators on all eight application collections |
 | Orphans | Deleting a schedule/station is restricted when referenced (application-level check, since Mongo has no FK) |
 
 ### 4.3 Why this is acceptable at this scale
@@ -172,7 +176,7 @@ flowchart TD
 | Simplicity | **Gained:** no hold expiry, no release logic, no cron dependency for correctness |
 | Money risk | **Added:** a paid-without-seat path that needs manual handling |
 | Data integrity | **Weaker** than Postgres: no FK; mitigated by validators + app checks |
-| Typing | **Weaker** without Prisma; mitigated by a runtime schema library + generated TypeScript types |
+| Typing | **Weaker** without Prisma; mitigated by `$jsonSchema` validators, hand-written validators, and explicit TypeScript types |
 | Trust | **Slightly lower:** availability is a hint, not a promise. Must be stated honestly |
 | Ops | **Simpler:** fewer moving parts; no expiry job to monitor |
 
@@ -213,7 +217,7 @@ flowchart TD
 | `04` §2 | 10-minute countdown | Removed |
 | `04` §5.1, §5.3 | Pending/expired states | New statuses; sold-out-after-payment screen |
 | `04` §7 | "Booking expired" error, countdown component | "Payment received, no seats" state |
-| `05` §2 | PostgreSQL, Prisma | MongoDB, official driver |
+| `05` §2 (pre-2026-12-06 revision) | PostgreSQL, Prisma | MongoDB, official driver |
 | `05` §5 | Computed availability, row lock, ERD | `seatsSold`, atomic guard, new ERD |
 | `05` §11 | Booking creation and expiry | Create `awaiting_payment`; allocate on IPN |
 | `05` AD-05 | "Computed availability" | "Atomic counter with guarded increment" |
@@ -226,5 +230,5 @@ flowchart TD
 |---|---|---|
 | O-01 | ~~Runtime schema library~~ — **resolved:** none; hand-written validators (see [`07`](07-tech-stack.md)). | Decided |
 | O-02 | SLA for clearing refund obligations (e.g. within 3 business days). | You |
-| O-03 | Whether `abandoned` bookings are deleted or retained for 24 h. | Default: retained, then marked |
+| O-03 | Whether `abandoned` bookings are deleted or retained, and after how long. **Not approved.** | You |
 | O-04 | Whether to show "seats remaining" as an exact number or a band ("42+") given it is advisory. | Default: exact number |

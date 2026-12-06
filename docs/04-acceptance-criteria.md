@@ -804,7 +804,8 @@ These apply to every endpoint and are not repeated per use case.
 
 **AC-P09-04 — Refund rules are not implied** · `[negative]` · `BR-REF-01`
 - **Given** the deferred cancellation flow
-- **Then** no refund amount, window, or policy is stated anywhere in the product
+- **Then** no refund amount, window, or policy is stated for ordinary bookings, cancellations, or unpaid/failed bookings
+- **And** the `paid_no_seats` notice is the only place where refund status may appear
 - **Outcome:** the system does not promise a policy that has not been approved.
 
 **Expected outcome:** cancellation fails loudly and safely; no seat, ticket, or money state moves.
@@ -1344,8 +1345,8 @@ These are **not** decided here. Each blocks or weakens one or more criteria.
 | **G-07** | Conflict | Valid IPN for a `failed`/`abandoned` booking: contract neither confirms nor creates a refund obligation | AC-S02-14 | Paid passenger may have no seat and no ledger row |
 | **G-08** | Unresolved | `O-03` abandoned cleanup: age, retention vs deletion; `OD-06` ticket retention period | AC-S01-04, AC-P07-08 | Cleanup and history tests cannot assert an exact outcome |
 | **G-09** | Unresolved | `O-02` refund SLA | AC-S03-09 | No timeliness target |
-| **G-10** | Conflict | `FR-BOOK-02` says quantity is capped by "seats currently available"; with no holds this is advisory, not a guarantee | AC-P05-06, AC-S02-08 | Requirement wording implies a promise the model cannot keep |
-| **G-11** | Obsolete | `NFR-REL-04` requires an expiry job; `NFR-SEC-03` requires signed access tokens; `01` §7 says JWT | §7, AC-G-10 | Testers may write criteria for removed mechanisms |
+| **G-10** | Resolved | `FR-BOOK-02` now states that availability is advisory before payment | AC-P05-06, AC-S02-08 | Requirement wording no longer implies a guarantee |
+| **G-11** | Resolved | `NFR-REL-04` is marked Superseded; `NFR-SEC-03` now describes better-auth sessions; `01` §7 no longer says JWT | §7, AC-G-10 | Resolved 2026-12-06 by document alignment |
 | **G-12** | Missing | `FR-SCH-07` and `FR-STN-06` mention deletion, but no delete endpoint exists | AC-STN-07 | Requirement and contract disagree on capability |
 | **G-13** | Missing | No requirement defines the `payments.status = "mismatch"` consequence (refund? retry?) | AC-S02-05 | Money may be held without an obligation |
 | **G-14** | Unresolved | `Q-01` purchaser phone is absent from the booking body; `UX-Q2` duplicate traveller names are untested | AC-P05-04 | Contact and duplicate-passenger behaviour undefined |

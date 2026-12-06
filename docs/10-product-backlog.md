@@ -14,7 +14,7 @@
 | Brief expects | Actual file(s) | Status |
 |---|---|---|
 | `05-ui-ux-wireframes.md` | [`04-ui-ux-wireframes.md`](04-ui-ux-wireframes.md) | Present; hold/countdown states superseded |
-| `06-system-architecture.md` | [`05-system-architecture.md`](05-system-architecture.md) | Present; Postgres/Prisma/JWT superseded |
+| `06-system-architecture.md` | [`05-system-architecture.md`](05-system-architecture.md) | Present; aligned with the canonical stack |
 | `07-database-design.md` | [`06-database-design.md`](06-database-design.md) + [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) | Present; no-holds record wins |
 | `08-api-contracts.md` | [`07-api-contracts.md`](07-api-contracts.md) | Present |
 | `09-security-failure-scenarios.md` | **None** | **Missing input** |

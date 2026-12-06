@@ -106,7 +106,7 @@ Platform owner. Oversees accounts and train inventory and can deactivate a bad a
 
 ### External dependencies
 - **SSLCommerz (sandbox)** — hosted payment page and IPN callback; the only trusted signal that a payment succeeded
-- **Managed Postgres** (Neon/Supabase)
+- **MongoDB Atlas** — managed replica set; multi-document transactions for confirmation
 - **Vercel** hosting
 
 ---
@@ -117,25 +117,25 @@ Platform owner. Oversees accounts and train inventory and can deactivate a bad a
 |---|---|
 | Roles | Passenger, Operator, Admin |
 | Signup | Self-registration for passenger and operator, instant activation |
-| Auth | Email + password, JWT |
+| Auth | Email + password, better-auth cookie sessions |
 | Trains | Operator manages own trains only; Admin manages all |
 | Search | Origin + destination + date → matching trains with times and fare |
 | Capacity | 100 seats per train, no seat classes, auto-numbered seats |
 | Travellers | A passenger may book for others; each ticket carries its own traveller name and age |
-| Booking | Quantity selection → pending (10-minute hold) → SSLCommerz hosted checkout |
+| Booking | Quantity selection → `awaiting_payment` booking (no seats held) → SSLCommerz hosted checkout |
 | Payment | SSLCommerz sandbox; success confirmed via IPN validation, handled idempotently |
-| Confirmation | On-screen booking reference; seats released if unpaid after 10 minutes |
+| Confirmation | On-screen booking reference; seats are allocated only after a validated payment |
 | Bookings | Passenger sees own bookings; Admin sees all |
 | Admin | Manage users and trains, deactivate operators |
 | Locale | Bangladesh, BDT, Asia/Dhaka |
-| Deployment | Vercel + managed Postgres |
+| Deployment | Vercel + MongoDB Atlas |
 
 ---
 
 ## 8. Out of scope
 
 Email and notifications · email verification · password reset (user or admin) ·
-cancellation · refunds · waitlist · seat classes or seat maps · per-person ticket limits ·
+cancellation · automatic refunds (a manual refund-obligation ledger is required by `06`) · waitlist · seat classes or seat maps · per-person ticket limits ·
 multi-leg and round-trip journeys · live train tracking · analytics dashboards ·
 social login · mobile apps · multi-currency · promotions · operator payouts.
 

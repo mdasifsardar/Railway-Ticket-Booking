@@ -4,7 +4,7 @@ A full-stack web application for searching trains and booking railway tickets on
 
 ## Status
 
-**Planning** — problem discovery, requirements, acceptance criteria, and Agile planning are complete. No features, database schema, APIs, or authentication are implemented yet. The security/failure-scenario document (`09-`) is still missing and is recorded as gap `I-01` in the traceability audit.
+**Planning complete; Sprint 0 scaffolding is in progress.** A minimal Express server exists in `api/`; no product features, database schema, or authentication are implemented yet. The security/failure-scenario document (`09-`) is still missing and is recorded as gap `I-01` in the traceability audit.
 
 - [`docs/01-problem-discovery.md`](docs/01-problem-discovery.md) — problem definition and MVP scope
 - [`docs/02-requirements.md`](docs/02-requirements.md) — functional and non-functional requirements
@@ -20,6 +20,7 @@ A full-stack web application for searching trains and booking railway tickets on
 - [`docs/11-sprint-plan.md`](docs/11-sprint-plan.md) — sprint goals, composition, dependencies, and testing
 - [`docs/12-execution-timeline.md`](docs/12-execution-timeline.md) — relative timeline, milestones, and critical path
 - [`docs/13-requirements-traceability.md`](docs/13-requirements-traceability.md) — requirement-to-sprint traceability and gap audit
+- [`docs/14-design-prompt-playbook.md`](docs/14-design-prompt-playbook.md) — step-by-step design and build prompts for OpenCode
 
 > **Numbering note:** the repository currently has two `04-`, two `06-`, and two `07-` files, and no `08-` or `09-` document. Links above are correct as stored. A one-shot renumbering map is proposed in [`docs/13-requirements-traceability.md`](docs/13-requirements-traceability.md) §9 and has **not** been applied.
 
@@ -31,9 +32,9 @@ Give passengers a simple way to find a train, pay, and receive a confirmed booki
 
 ```
 railway-ticket-booking/
-├── docs/       # problem discovery, decisions, design notes
-├── frontend/   # client application
-└── backend/    # server application
+├── docs/   # problem discovery, decisions, design notes
+├── api/    # Express + TypeScript backend
+└── web/    # Next.js frontend workspace
 ```
 
 ## Development approach
@@ -47,4 +48,4 @@ railway-ticket-booking/
 
 In scope: self-registration, train search, 100-seat capacity per train, multi-traveller booking, SSLCommerz sandbox payment, admin oversight.
 
-Out of scope: email, verification, password reset, cancellation, refunds, waitlist, seat classes, analytics.
+Out of scope: email, verification, password reset, cancellation, automatic refunds, waitlist, seat classes, analytics.

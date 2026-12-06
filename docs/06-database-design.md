@@ -518,7 +518,7 @@ MongoDB multi-document transactions require a replica set; **Atlas provides one 
 | Write concern | `majority` |
 | Read concern | `snapshot` inside the transaction |
 | Retry | On `TransientTransactionError`, retry the whole transaction |
-| Idempotency | The first write is the status transition; a null result means "already processed" |
+| Idempotency | Unique `payments.providerTxnId` plus the `awaiting_payment` transition; a duplicate key or a non-payable booking means "already processed" |
 
 ---
 

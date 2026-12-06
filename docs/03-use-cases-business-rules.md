@@ -6,6 +6,8 @@
 **Document scope:** Behavioural contracts — actors, flows, business rules, authorisation. No schema, API, or code.
 
 > ⚠️ **Partially superseded** by [`06-mongodb-no-holds.md`](06-mongodb-no-holds.md) — the hold/expiry model is replaced by allocation at payment plus a refund-obligation ledger.
+>
+> **Superseded clauses retained for history:** `UC-P-05` (hold seats), the pending/expired branches of `UC-P-06`, `UC-S-01` (expiry sweep), `BR-SEAT-01…03` (hold accounting), `BR-BOOK-06` (old status set), the hold-race and expiry-window text in §5/§6, and assumptions `A-06`, `OD-02`, `OD-07`. The accepted rules are in `06`; the testable behaviour is in [`04-acceptance-criteria`](04-acceptance-criteria.md) §7.2.
 
 ---
 
@@ -31,7 +33,7 @@
 | **Operator** | Registered user who publishes schedules and sees occupancy for their own trains. | Yes |
 | **Admin** | Platform owner. Manages users and all inventory. Provisioned outside registration. | Yes |
 | **Payment provider** | SSLCommerz sandbox. Sends IPN notifications. Trusted only after server-side validation. | Signed callback |
-| **Scheduler** | Internal timer that expires stale pending bookings. | Internal |
+| **Scheduler** | Internal timer that expires stale pending bookings. ⚠️ Superseded — no expiry job exists. | Internal |
 
 ---
 
@@ -43,7 +45,7 @@
 | UC-P-02 | Log in | Visitor | ✅ |
 | UC-P-03 | Search trains | Visitor | ✅ |
 | UC-P-04 | Select quantity and seats | Passenger | ✅ |
-| UC-P-05 | Create booking (hold seats) | Passenger | ✅ |
+| UC-P-05 | Create booking (hold seats) | Passenger | ⚠️ Superseded |
 | UC-P-06 | Pay for booking | Passenger | ✅ |
 | UC-P-07 | View confirmation and tickets | Passenger | ✅ |
 | UC-P-08 | View my bookings | Passenger | ✅ |
@@ -54,7 +56,7 @@
 | UC-A-01 | Deactivate or reactivate a user | Admin | ✅ |
 | UC-A-02 | Manage any schedule | Admin | ✅ |
 | UC-A-03 | Review all bookings | Admin | ✅ |
-| UC-S-01 | Expire pending bookings | Scheduler | ✅ |
+| UC-S-01 | Expire pending bookings | Scheduler | ⚠️ Superseded |
 | UC-S-02 | Process payment notification | Payment provider | ✅ |
 | UC-S-03 | Issue refund | Admin / System | ⏸ |
 
@@ -112,7 +114,9 @@
 
 ---
 
-## UC-P-05 — Create booking (hold seats) ✅
+## UC-P-05 — Create booking (hold seats) ✅ **superseded**
+
+> The accepted flow creates an `awaiting_payment` booking and holds nothing. Read this use case as "Create booking intent"; see `06` §3–§4.
 
 | Field | Detail |
 |---|---|
@@ -140,6 +144,8 @@
 ---
 
 ## UC-P-06 — Pay for booking ✅
+
+> ⚠️ **Legacy branches:** the `pending`/`expired` wording and seat-release alternatives (A2, A5, A6) below are superseded. Read `pending` as `awaiting_payment`; no seats are held or released, and allocation happens only after a validated IPN (`06` §3–§4).
 
 | Field | Detail |
 |---|---|
@@ -217,7 +223,9 @@
 
 ---
 
-## UC-S-01 — Expire pending bookings ✅
+## UC-S-01 — Expire pending bookings ✅ **superseded**
+
+> No expiry exists. The accepted replacement is abandoned-booking cleanup and reconciliation of paid-without-seat cases; see `06` §3 and §9.
 
 | Field | Detail |
 |---|---|
@@ -329,6 +337,8 @@
 
 ## 4.3 Seat availability
 
+> **Superseded:** `BR-SEAT-01…03` describe holds. The accepted rule is `seats remaining = seatsTotal − seatsSold`, and `seatsSold` counts confirmed seats only. See `06` §5.
+
 | ID | Rule |
 |---|---|
 | BR-SEAT-01 | `seats remaining = 100 − (confirmed seats + unexpired pending holds)`. |
@@ -343,14 +353,14 @@
 | ID | Rule |
 |---|---|
 | BR-BOOK-01 | A booking is created only by an authenticated passenger. |
-| BR-BOOK-02 | Quantity must be at least 1 and at most seats remaining at the moment of creation. |
+| BR-BOOK-02 | Quantity must be at least 1 and at most 100; the current availability is checked but is advisory before payment. |
 | BR-BOOK-03 | There is no per-person or per-account ticket cap. |
 | BR-BOOK-04 | Each ticket has its own traveller name and age; the purchaser may differ from the travellers. |
 | BR-BOOK-05 | Booking total = fare × quantity; the fare is snapshotted at booking time. |
-| BR-BOOK-06 | Statuses are `pending`, `confirmed`, `expired`, `failed`; transitions are one-way and atomic. |
+| BR-BOOK-06 | Statuses are `awaiting_payment`, `confirmed`, `failed`, `abandoned`, `paid_no_seats`, `refunded`, and reserved `cancelled`; transitions are one-way and atomic. (The old `pending`/`expired` set is superseded.) |
 | BR-BOOK-07 | A booking reference is unique and unguessable. |
 | BR-BOOK-08 | Confirmed bookings and their tickets are immutable — no edits, no transfers. |
-| BR-BOOK-09 | All tickets are final sale; no cancellation or refund in MVP. |
+| BR-BOOK-09 | All tickets are final sale; there is no cancellation and no automatic refund. A validated payment that cannot be seated creates a manual refund obligation. |
 
 ## 4.5 Payment
 
@@ -380,12 +390,14 @@
 | BR-CANC-02 | Cancellation releases seats back to the schedule. |
 | BR-CANC-03 | Cancelled bookings cannot be reinstated. |
 | BR-REF-01 | Refund eligibility is determined by a policy that is **not yet defined**. |
-| BR-REF-02 | Refunds are processed through the payment provider, never manually. |
+| BR-REF-02 | Refunds are cleared manually by an admin through the provider dashboard, then recorded as completed. There is no automatic refund. |
 | BR-REF-03 | Refund completion is tracked and visible on the booking. |
 
 ---
 
 # 5. Seat availability and double-booking prevention
+
+> ⚠️ **Superseded:** the invariant and rules below use pending holds. The accepted model has no holds; `seatsSold` counts confirmed seats only, and the atomic `$inc` guard prevents overselling (`06` §5, §7).
 
 **Invariant:** for every schedule, `confirmed seats + unexpired pending holds ≤ 100`, always.
 
@@ -403,6 +415,8 @@
 ---
 
 # 6. Booking expiration
+
+> ⚠️ **Superseded:** no expiry exists. `awaiting_payment` bookings never consume seats. Cleanup timing is open decision `O-03` (`06` §3, §9).
 
 | Aspect | Rule |
 |---|---|
@@ -458,7 +472,7 @@
 | A-03 | Single database, single region; no distributed locking required at launch scale. |
 | A-04 | Fare is snapshotted at booking time; later schedule edits do not change confirmed tickets. |
 | A-05 | Traveller age is informational; no child/adult pricing exists. |
-| A-06 | A passenger may hold multiple simultaneous pending bookings, each consuming seats. |
+| A-06 | A passenger may hold multiple simultaneous pending bookings, each consuming seats. ⚠️ Superseded — bookings hold no seats. |
 | A-07 | "Seats remaining" is the only availability signal shown; no per-seat status exists. |
 
 ## Unresolved business decisions ❓
@@ -466,12 +480,12 @@
 | ID | Question | Why it matters | Recommendation |
 |---|---|---|---|
 | **OD-01** | What is the refund policy? | Cancellation is deferred, but a refund path may still be required for failure cases. | Define policy before building cancellation; keep MVP as final sale. |
-| **OD-02** | What happens when a payment succeeds **after** the booking expired and seats were released? | No-refund + sold-out = the platform holds money for a ticket it cannot issue. This is the sharpest conflict in the design. | Confirm if seats are still available; otherwise force a provider refund/void — an exception to the "no refunds" rule that must be allowed. |
+| **OD-02** | What happens when a payment succeeds **after** the booking expired and seats were released? ⚠️ Legacy wording — tracked today as open decision `G-07` (paid IPN for a `failed`/`abandoned` booking). | No-refund + sold-out = the platform holds money for a ticket it cannot issue. This is the sharpest conflict in the design. | Confirm if seats are still available; otherwise force a provider refund/void — an exception to the "no refunds" rule that must be allowed. |
 | **OD-03** | Can an operator deactivate a schedule that already has confirmed bookings? | Affects whether sold tickets remain valid. | Allow deactivation for new sales only; existing tickets stay valid. |
 | **OD-04** | What happens to an operator's future schedules and sold tickets when the operator is deactivated? | Admin safety action could strand passengers. | Deactivate the operator's future schedules from search; keep sold tickets valid. |
 | **OD-05** | Is there any compensation when a train is cancelled by the operator? | Deferred with cancellation, but it is a passenger-facing promise. | Out of scope for MVP; document explicitly on the booking page. |
 | **OD-06** | How long is a confirmed booking retrievable after departure? | Affects dashboard history and data retention. | Keep indefinitely in MVP. |
-| **OD-07** | Should the platform limit how many seats one account can hold as pending bookings? | Unlimited holds allow inventory squatting for 10 minutes. | Not needed at launch scale; revisit if abused. |
+| **OD-07** | Should the platform limit how many seats one account can hold as pending bookings? ⚠️ Superseded — no holds exist. | Unlimited holds allow inventory squatting for 10 minutes. | Not needed at launch scale; revisit if abused. |
 
 ---
 
