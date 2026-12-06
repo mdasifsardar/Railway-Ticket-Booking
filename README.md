@@ -4,7 +4,7 @@ A full-stack web application for searching trains and booking railway tickets on
 
 ## Status
 
-**Planning** — problem discovery is complete. No features, database schema, APIs, or authentication are implemented yet.
+**Planning** — problem discovery, requirements, acceptance criteria, and Agile planning are complete. No features, database schema, APIs, or authentication are implemented yet. The security/failure-scenario document (`09-`) is still missing and is recorded as gap `I-01` in the traceability audit.
 
 - [`docs/01-problem-discovery.md`](docs/01-problem-discovery.md) — problem definition and MVP scope
 - [`docs/02-requirements.md`](docs/02-requirements.md) — functional and non-functional requirements
@@ -16,6 +16,12 @@ A full-stack web application for searching trains and booking railway tickets on
 - [`docs/06-database-design.md`](docs/06-database-design.md) — collections, indexes, validators, and booking invariants
 - [`docs/07-tech-stack.md`](docs/07-tech-stack.md) — **canonical technology stack**
 - [`docs/07-api-contracts.md`](docs/07-api-contracts.md) — REST endpoints, auth rules, validation, and responses
+- [`docs/10-product-backlog.md`](docs/10-product-backlog.md) — epics, user stories, tasks, estimates, and dependencies
+- [`docs/11-sprint-plan.md`](docs/11-sprint-plan.md) — sprint goals, composition, dependencies, and testing
+- [`docs/12-execution-timeline.md`](docs/12-execution-timeline.md) — relative timeline, milestones, and critical path
+- [`docs/13-requirements-traceability.md`](docs/13-requirements-traceability.md) — requirement-to-sprint traceability and gap audit
+
+> **Numbering note:** the repository currently has two `04-`, two `06-`, and two `07-` files, and no `08-` or `09-` document. Links above are correct as stored. A one-shot renumbering map is proposed in [`docs/13-requirements-traceability.md`](docs/13-requirements-traceability.md) §9 and has **not** been applied.
 
 ## Purpose
 
