@@ -54,6 +54,7 @@
 | UC-O-02 | View own schedule occupancy | Operator | ✅ |
 | UC-O-03 | Deactivate own schedule | Operator | ✅ |
 | UC-A-01 | Deactivate or reactivate a user | Admin | ✅ |
+| UC-A-04 | Promote a passenger's role | Admin | ✅ |
 | UC-A-02 | Manage any schedule | Admin | ✅ |
 | UC-A-03 | Review all bookings | Admin | ✅ |
 | UC-S-01 | Expire pending bookings | Scheduler | ⚠️ Superseded |
@@ -223,6 +224,31 @@
 
 ---
 
+## UC-A-04 — Promote a passenger's role ✅
+
+| Field | Detail |
+|---|---|
+| **Actor** | Admin |
+| **Preconditions** | Admin is authenticated; target account exists and is a `passenger`. |
+| **Trigger** | Admin promotes a passenger to `operator` or `admin`. |
+
+**Main flow**
+1. Admin opens a passenger account from the users list.
+2. Admin chooses the new role: `operator` or `admin`.
+3. System writes the new role, records an audit row, and returns the updated user.
+4. The target's next request is authorised with the new role; no re-login is required.
+
+**Alternative / error flows**
+- **A1 — target is the acting admin:** reject; an admin cannot promote their own account.
+- **A2 — target is already an operator or admin:** reject; promotion applies to passengers only and demotion is not supported.
+- **A3 — role value is not `operator` or `admin`:** reject with `422 VALIDATION_FAILED`.
+
+**Expected result:** the target holds exactly one role, the promotion is audited, and no existing schedule, booking, or ticket data changes.
+
+> ❓ Operator deactivation consequences remain **OD-04**; promotion does not resolve it.
+
+---
+
 ## UC-S-01 — Expire pending bookings ✅ **superseded**
 
 > No expiry exists. The accepted replacement is abandoned-booking cleanup and reconciliation of paid-without-seat cases; see `06` §3 and §9.
@@ -317,13 +343,13 @@
 
 | ID | Rule |
 |---|---|
-| BR-AUTH-01 | Registration is open to passengers and operators only; accounts are active immediately. |
+| BR-AUTH-01 | Registration creates passenger accounts only; accounts are active immediately. |
 | BR-AUTH-02 | Email addresses are unique across all roles. |
 | BR-AUTH-03 | Admin accounts are never created through registration. |
 | BR-AUTH-04 | Passwords are stored only as salted hashes. |
 | BR-AUTH-05 | A deactivated account cannot authenticate, and any existing token becomes unusable. |
 | BR-AUTH-06 | There is no password recovery and no email verification in MVP. |
-| BR-AUTH-07 | A user has exactly one role; roles cannot be self-assigned or changed in-app. |
+| BR-AUTH-07 | A user has exactly one role. Roles are never self-assigned; only an admin can promote a passenger to `operator` or `admin` (`FR-ADM-09`), and demotion is not supported. |
 
 ## 4.2 Search and inventory
 
@@ -493,7 +519,7 @@
 
 | Requirement area | Covered by |
 |---|---|
-| `FR-AUTH-*` | UC-P-01, UC-P-02, UC-A-01, BR-AUTH-*, BR-AUTHZ-* |
+| `FR-AUTH-*` | UC-P-01, UC-P-02, UC-A-01, UC-A-04, BR-AUTH-*, BR-AUTHZ-* |
 | `FR-STN-*`, `FR-SCH-*` | UC-O-01…03, UC-A-02, BR-SRCH-* |
 | `FR-SRCH-*` | UC-P-03, BR-SRCH-* |
 | `FR-SEAT-*` | UC-P-04, UC-P-05, UC-S-01, §5, §6 |
@@ -502,4 +528,4 @@
 | `FR-TKT-*` | UC-P-07, BR-TKT-* |
 | `FR-CANC-*` | UC-P-09, UC-S-03, BR-CANC-*, BR-REF-* (deferred) |
 | `FR-DASH-*` | UC-P-08 |
-| `FR-ADM-*` | UC-A-01…03, BR-AUTHZ-* |
+| `FR-ADM-*` | UC-A-01…04, BR-AUTHZ-* |

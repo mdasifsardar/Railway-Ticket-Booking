@@ -84,7 +84,7 @@ A task is done only when:
 | EP-04 | Discovery | Public search, detail, availability, routes/trains | Passengers can find a bookable train without an account | FR-SRCH-01…06, NFR-PERF-01, NFR-USE-01/05 | 4 | 18 | S3–S4 |
 | EP-05 | Booking Intent | Create `awaiting_payment` bookings and passenger history | Captures demand without holding seats | FR-BOOK-01…10, FR-DASH-01…05, FR-SEAT-01…06 | 4 | 26 | S5–S6 |
 | EP-06 | Payments & Confirmation | SSLCommerz session, IPN, atomic allocation, tickets, refund ledger | The paid-to-seated guarantee; the core business loop | FR-PAY-01…08, FR-TKT-01…05, NFR-REL-01…07, NFR-SEC-07 | 5 | 40 | S6–S8 |
-| EP-07 | Admin Operations | User control, oversight, refund queue, back office | Abuse can be stopped; money obligations are visible | FR-ADM-01…07, FR-ADM-08*, FR-PAY-09/10* | 4 | 26 | S6, S8–S9 |
+| EP-07 | Admin Operations | User control, oversight, refund queue, back office | Abuse can be stopped; money obligations are visible | FR-ADM-01…09, FR-ADM-08*, FR-PAY-09/10* | 4 | 29 | S6, S8–S9 |
 | EP-08 | Security & Reliability | Validation, rate limits, origin checks, failure recovery, manual QA | Prevents avoidable money and data failures | NFR-SEC-01…10, NFR-REL-*, NFR-AVAIL-* | 4 | 20 | S0, S4, S9–S10 |
 | EP-09 | Release | Seed data, production deployment, runbook, audit | Turns a working build into a demonstrable release | NFR-MAINT-01, NFR-AVAIL-01, NFR-USE-03 | 3 | 11 | S9–S10 |
 
@@ -143,10 +143,10 @@ A task is done only when:
 
 | Story | Epic | As a… I want… so that… | Priority | UC | AC refs | Depends | Pts |
 |---|---|---|---|---|---|---|---|
-| US-02-01 | EP-02 | As a visitor, I want to register as a passenger or operator, so that I can start booking or publishing immediately. | P0 | UC-P-01 | AC-P01-01…08 | US-01-03 | 5 |
+| US-02-01 | EP-02 | As a visitor, I want to register as a passenger, so that I can start booking immediately. | P0 | UC-P-01 | AC-P01-01…08 | US-01-03 | 5 |
 | US-02-02 | EP-02 | As a registered user, I want to log in and out, so that I can access my workspace securely. | P0 | UC-P-02 | AC-P02-01…07 | US-02-01 | 3 |
 | US-02-03 | EP-02 | As a platform owner, I want server-side role and ownership checks, so that no user reaches another party's data. | P0 | UC-A-01, UC-O-03 | AC-G-02…04, AC-P07-05, AC-O03-02 | US-02-02 | 5 |
-| US-02-04 | EP-02 | As a platform owner, I want a seeded admin and immutable roles, so that privileged access cannot be self-granted. | P0 | UC-A-01 | AC-P01-04, AC-P02-05, AC-A01-10 | US-02-01 | 2 |
+| US-02-04 | EP-02 | As a platform owner, I want a seeded admin and admin-only role promotion, so that privileged access cannot be self-granted. | P0 | UC-A-01, UC-A-04 | AC-P01-04, AC-P02-05, AC-A01-10, AC-A04-05/06 | US-02-01 | 2 |
 | US-02-05 | EP-02 | As a visitor, I want clear login and registration screens, so that I enter the right workspace without dead ends. | P0 | UC-P-01, UC-P-02 | AC-P01-01, AC-P02-01/04, AC-P09-03 | US-02-01, US-01-05 | 5 |
 
 **Story DoD:** every auth AC passes with a manual cookie replay; no recovery or verification link exists.
@@ -165,9 +165,9 @@ A task is done only when:
 | T-02-03-03 | US-02-03 | Implement ownership helpers with admin bypass | Passenger-booking and operator-schedule scopes | T-02-03-02 | 4h | Cross-owner access returns 404 |
 | T-02-03-04 | US-02-03 | Map auth failures to the error catalogue | Consistent 401/403/404 responses | T-02-03-03 | 2h | AC-G-04 passes |
 | T-02-04-01 | US-02-04 | Write an idempotent admin seed script | One seeded admin | T-01-03-01 | 3h | Rerun creates no duplicate |
-| T-02-04-02 | US-02-04 | Block role changes and self-elevation | Immutable roles | T-02-03-02 | 3h | No route changes `users.role` |
-| T-02-05-01 | US-02-05 | Build the login screen with generic errors | Login form | T-02-02-01, US-01-01 | 3h | AC-P02-02 passes in UI |
-| T-02-05-02 | US-02-05 | Build the register screen with role choice | Register form | T-02-01-02, US-01-01 | 4h | Passenger and operator paths work |
+| T-02-04-02 | US-02-04 | Block self-elevation and keep registration passenger-only | No self-service role change | T-02-03-02 | 3h | `role: "operator"`/`"admin"` on sign-up returns 422; no route changes your own role |
+| T-02-05-01 | US-02-05 | Build the `/sign-in` screen with generic errors | Sign-in form | T-02-02-01, US-01-01 | 3h | AC-P02-02 passes in UI |
+| T-02-05-02 | US-02-05 | Build the `/sign-up` screen, passenger only | Register form | T-02-01-02, US-01-01 | 4h | AC-P01-02 passes: no role choice |
 | T-02-05-03 | US-02-05 | Add role-aware navigation and return-to-intended-route | Correct post-login destination | T-02-05-01 | 3h | Deep link survives login |
 | T-02-05-04 | US-02-05 | Remove recovery/verification links and add honest copy | No dead-end promises | T-02-05-01, T-02-05-02 | 2h | No such link exists |
 
@@ -325,7 +325,7 @@ A task is done only when:
 **Epic ID:** EP-07
 **Objective:** Give the platform owner user search and deactivation, all-booking oversight, count/audit views, and a manual refund-obligation queue.
 **Business value:** Abuse can be stopped immediately, and money owed to a paid passenger is never buried.
-**Related requirements:** `FR-ADM-01…07`, `FR-ADM-08*`, `FR-PAY-09/10*`, `BR-AUTHZ-04…06`, `D-05`.
+**Related requirements:** `FR-ADM-01…09`, `FR-ADM-08*`, `FR-PAY-09/10*`, `BR-AUTHZ-04…06`, `D-05`.
 **Exit criteria:** a non-admin cannot call any admin route; deactivation revokes a live session; every refund obligation is traceable to a completed or rejected resolution with evidence.
 
 | Story | Epic | As a… I want… so that… | Priority | UC | AC refs | Depends | Pts |
@@ -334,6 +334,7 @@ A task is done only when:
 | US-07-02 | EP-07 | As an admin, I want to review all bookings and platform counts, so that I can oversee sales. | P1 | UC-A-03 | AC-A03-01…05, AC-ADM-01/02 | US-07-01 | 5 |
 | US-07-03 | EP-07 | As an admin, I want a refund queue with evidence-based resolution, so that paid-without-seat cases are cleared. | P0 | UC-S-03 | AC-S03-01…09 | US-06-03 | 5 |
 | US-07-04 | EP-07 | As an admin, I want a back office for users, schedules, bookings, stations, and refunds, so that I can operate without database access. | P0 | UC-A-01…03, UC-S-03 | AC-A01-01, AC-A02-01, AC-A03-01, AC-S03-02 | US-07-02, US-07-03, US-03-05 | 8 |
+| US-07-05 | EP-07 | As an admin, I want to promote a passenger to operator or admin, so that staff accounts exist without database access. | P0 | UC-A-04 | AC-A04-01…06 | US-07-01 | 3 |
 
 **Story DoD:** all admin routes return 403 for other roles; deactivation is immediate; refund completion requires a provider reference.
 
@@ -353,6 +354,8 @@ A task is done only when:
 | T-07-04-02 | US-07-04 | Users list and detail with confirm dialog | User admin screen | T-07-01-03 | 6h | Consequence copy shown |
 | T-07-04-03 | US-07-04 | Bookings and overview screens | Oversight UI | T-07-02-02 | 4h | Counts and filters correct |
 | T-07-04-04 | US-07-04 | Stations and refund queue screens | Supporting admin UI | T-03-01-03, T-07-03-02 | 6h | Refund evidence captured |
+| T-07-05-01 | US-07-05 | Role promotion endpoint with passenger-only and self guards | `PATCH /api/admin/users/{id}/role` | T-07-04-02 | 4h | Non-passenger target returns 422; self returns 403 |
+| T-07-05-02 | US-07-05 | Audit the role change and confirm it applies without re-login | Immediate effect + audit row | T-07-05-01, T-07-01-04 | 3h | AC-A04-03 and AC-A04-06 pass |
 
 ### EP-08 — Security & Reliability
 

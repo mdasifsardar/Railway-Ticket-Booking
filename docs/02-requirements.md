@@ -28,7 +28,7 @@
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
 | FR-AUTH-01 | A visitor can register as a **passenger** with name, email, and password; the account is active immediately. | P0 | MVP |
-| FR-AUTH-02 | A visitor can register as an **operator** with name, email, and password; the account is active immediately. | P0 | MVP |
+| FR-AUTH-02 | Registration creates **passenger** accounts only; the sign-up form offers no role choice. Operator and admin accounts cannot be created through self-registration; an admin promotes a passenger instead (`FR-ADM-09`). | P0 | MVP |
 | FR-AUTH-03 | Registration rejects an email already in use. | P0 | MVP |
 | FR-AUTH-04 | A registered user can log in with email and password and receives an access token. | P0 | MVP |
 | FR-AUTH-05 | The system supports exactly three roles: `passenger`, `operator`, `admin`. | P0 | MVP |
@@ -153,6 +153,7 @@
 | FR-ADM-05 | An admin can create, edit, and deactivate any schedule. | P0 | MVP |
 | FR-ADM-06 | An admin cannot reset another user's password in MVP. | P0 | MVP |
 | FR-ADM-07 | No user can elevate themselves to admin through the application. | P0 | MVP |
+| FR-ADM-09 | An admin can promote a **passenger** account to `operator` or `admin`. Promotion is audited, applies on the target's next request, and never targets the acting admin. Demotion is not supported. | P0 | MVP |
 
 ---
 

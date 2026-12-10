@@ -30,12 +30,12 @@ flowchart LR
 | Epic | Requirements | Use cases | AC range | Stories | Sprints | Milestones |
 |---|---|---|---|---|---|---|
 | EP-01 Platform Foundation | NFR-MAINT-01/03/05, NFR-SEC-06, NFR-AVAIL-04, NFR-REL-01, NFR-SCALE-02/03 | — | AC-G-01/08/10, AC-F-01 | US-01-01…05 | S0 | M1 |
-| EP-02 Identity & Access | FR-AUTH-01…08, NFR-SEC-02…05/08 | UC-P-01, UC-P-02, UC-A-01 | AC-P01, AC-P02, AC-G-02…04, AC-A01-10 | US-02-01…05 | S1 | M2 |
+| EP-02 Identity & Access | FR-AUTH-01…08, NFR-SEC-02…05/08 | UC-P-01, UC-P-02, UC-A-01, UC-A-04 | AC-P01, AC-P02, AC-G-02…04, AC-A01-10, AC-A04-05/06 | US-02-01…05 | S1 | M2 |
 | EP-03 Stations & Inventory | FR-STN-01…06, FR-SCH-01…09 | UC-O-01…03, UC-A-02 | AC-STN, AC-O01, AC-O02, AC-O03, AC-A02 | US-03-01…05 | S2–S3 | M3 |
 | EP-04 Discovery | FR-SRCH-01…06, NFR-PERF-01, NFR-USE-01/02/05 | UC-P-03 | AC-P03, AC-P04-06 | US-04-01…04 | S3–S4 | M4 |
 | EP-05 Booking Intent | FR-BOOK-01…10, FR-DASH-01…05, FR-SEAT-01…06 | UC-P-04, UC-P-05, UC-P-08 | AC-P04, AC-P05, AC-P08, AC-S01-02 | US-05-01…04 | S5–S6 | M5, M6 |
 | EP-06 Payments & Confirmation | FR-PAY-01…08, FR-TKT-01…05, NFR-REL-01…07, NFR-SEC-07 | UC-P-06, UC-P-07, UC-S-02, UC-S-01 | AC-P06, AC-P07, AC-S02, AC-S01, AC-S03-01 | US-06-01…05 | S6–S8 | M6, M7, M8 |
-| EP-07 Admin Operations | FR-ADM-01…07, FR-ADM-08*, FR-PAY-09/10* | UC-A-01…03, UC-S-03 | AC-A01, AC-A02, AC-A03, AC-S03, AC-ADM | US-07-01…04 | S6, S8–S9 | M6, M8, M9 |
+| EP-07 Admin Operations | FR-ADM-01…09, FR-ADM-08*, FR-PAY-09/10* | UC-A-01…04, UC-S-03 | AC-A01, AC-A02, AC-A03, AC-A04, AC-S03, AC-ADM | US-07-01…05 | S6, S8–S9 | M6, M8, M9 |
 | EP-08 Security & Reliability | NFR-SEC-01…10, NFR-REL-01…07, NFR-AVAIL-01…04, NFR-MAINT-04/07 | — | AC-G, AC-F, AC-S02 | US-08-01…04 | S0, S4, S9–S10 | M1, M9, M10 |
 | EP-09 Release | NFR-MAINT-01/05, NFR-AVAIL-01, NFR-USE-03 | — | AC-F-07, AC §11 | US-09-01…03 | S9–S10 | M9, M10 |
 
@@ -106,7 +106,8 @@ flowchart LR
 | FR-ADM-04 View all schedules/bookings | UC-A-02/03 | AC-A02-01, AC-A03-01 | US-07-02/04 | T-07-02-* | S8–S9 | M8, M9 | Covered |
 | FR-ADM-05 Manage any schedule | UC-A-02 | AC-A02-02…05 | US-03-04, US-07-04 | T-03-04-02 | S3, S9 | M3, M9 | Covered |
 | FR-ADM-06 No password reset | UC-A-01 | AC-A01-10 | US-07-01 | T-07-01-01 | S6 | M6 | Covered by absence |
-| FR-ADM-07 No self-elevation | UC-A-01 | AC-P02-05, AC-A01-10 | US-02-04 | T-02-04-02 | S1 | M2 | Covered |
+| FR-ADM-07 No self-elevation | UC-A-01, UC-A-04 | AC-P02-05, AC-A01-10, AC-A04-05 | US-02-04 | T-02-04-02 | S1 | M2 | Covered |
+| FR-ADM-09 Promote passenger role | UC-A-04 | AC-A04-01…06 | US-07-05 | T-07-05-01/02 | S6 | M6 | Covered |
 | FR-CANC-01…04 Cancellation | UC-P-09 | AC-P09-01…04 | **No story** | — | — | — | **Won't Have (deferred)** |
 
 ## 4. Non-functional requirement matrix
@@ -193,6 +194,7 @@ flowchart LR
 | US-07-02 | 5 | S8 | M8 | AC-A03, AC-ADM |
 | US-07-03 | 5 | S8 | M8 | AC-S03 |
 | US-07-04 | 8 | S9 | M9 | AC-A01/A02/A03, AC-S03-02 |
+| US-07-05 | 3 | S6 | M6 | AC-A04 |
 | US-08-03 | 5 | S9 | M9 | AC-F-01…06 |
 | US-09-01 | 3 | S9 | M9 | AC-F-07 |
 | US-08-04 | 5 | S10 | M10 | AC-F-07, all P0 |

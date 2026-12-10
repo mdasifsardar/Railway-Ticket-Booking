@@ -135,7 +135,7 @@ better-auth owns the base shape; `role` and `isActive` are added through its add
 
 **Constraints**
 
-- `role` is immutable after creation; only admin accounts are provisioned outside the app.
+- `role` is set to `passenger` at registration. It changes only through the admin promotion endpoint (passenger → `operator`/`admin`); seeded admins are provisioned outside the app.
 - A deactivated user keeps all history; `isActive: false` blocks authentication.
 - No password field here — credentials live in `accounts` (better-auth).
 

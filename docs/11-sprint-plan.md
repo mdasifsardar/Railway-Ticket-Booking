@@ -75,7 +75,7 @@
 
 **Dependencies:** S0 complete, especially DB connection, validators, error envelope, and proxy.
 
-**Deliverables:** better-auth mount; passenger/operator registration with admin rejected; login/logout/session; generic credential errors; RBAC and ownership middleware; active-account check; seeded admin; immutable roles; login/register screens; role-aware navigation.
+**Deliverables:** better-auth mount; passenger-only registration with operator and admin rejected; login/logout/session; generic credential errors; RBAC and ownership middleware; active-account check; seeded admin; admin-only role promotion; `/sign-in` and `/sign-up` screens; role-aware navigation.
 
 **Definition of Done:** AC-P01 and AC-P02 pass manually; a passenger receives 403 on an admin route; a cross-owner booking request returns 404; an old cookie after deactivation returns 401; no recovery or verification link exists.
 

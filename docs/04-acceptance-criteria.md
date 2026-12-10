@@ -153,10 +153,11 @@ These apply to every endpoint and are not repeated per use case.
 - **And** the same cookie can immediately call `GET /api/me` with `200`
 - **Outcome:** no email verification step exists between registration and use.
 
-**AC-P01-02 — Operator self-registration is allowed** · `[positive]` · `FR-AUTH-02`
+**AC-P01-02 — Operator self-registration is rejected** · `[negative]` · `FR-AUTH-02`
 - **Given** the same valid input with `role: "operator"`
-- **Then** the response is `201` with `user.role = "operator"`
-- **And** the account can create a schedule immediately
+- **Then** the response is `422 VALIDATION_FAILED`
+- **And** no account is created
+- **And** the sign-up form offers no role choice
 
 **AC-P01-03 — Duplicate email is rejected** · `[negative]` · `FR-AUTH-03`, `BR-AUTH-02`
 - **Given** an email already registered, in any letter case
@@ -195,7 +196,7 @@ These apply to every endpoint and are not repeated per use case.
 - **When** a 6th arrives
 - **Then** the response is `429 RATE_LIMITED`
 
-**Expected outcome:** a passenger or operator account exists, is active, and holds a working session; no admin can be created and no email is sent.
+**Expected outcome:** a passenger account exists, is active, and holds a working session; no operator or admin account can be created through sign-up and no email is sent.
 
 ---
 
@@ -1061,11 +1062,11 @@ These apply to every endpoint and are not repeated per use case.
 - **Then** the contract does not state whether their future schedules stay searchable
 - **Outcome:** gap **G-04**; no criterion is invented.
 
-**AC-A01-10 — No password reset or role elevation** · `[negative]` · `FR-ADM-06, 07`
+**AC-A01-10 — No password reset or self-elevation** · `[negative]` · `FR-ADM-06, 07`
 - **Given** an admin
 - **Then** no endpoint resets another user's password
-- **And** no endpoint changes a role
-- **And** a user cannot grant themselves admin
+- **And** no endpoint lets a user change their own role
+- **And** role promotion is available only through `PATCH /api/admin/users/{id}/role` (§6.6)
 
 **Expected outcome:** an admin can disable or restore any non-admin account with immediate effect, full audit, and no loss of historical records.
 
@@ -1225,6 +1226,50 @@ These apply to every endpoint and are not repeated per use case.
 
 ---
 
+### 6.6 UC-A-04 — Promote a passenger's role ✅
+
+**Actor:** Admin · **Priority:** P0
+**Preconditions:** An admin session; the target account is a `passenger`.
+**Trace:** `FR-ADM-09` · `BR-AUTH-07` · `FR-AUTH-02`
+
+**AC-A04-01 — Passenger is promoted to operator** · `[positive]`
+- **Given** `F-PAX` with `role = "passenger"`
+- **When** `PATCH /api/admin/users/{id}/role` is sent with `{ "role": "operator" }`
+- **Then** the response is `200` with `user.role = "operator"`
+- **And** the stored user document has exactly one role, `operator`
+
+**AC-A04-02 — Passenger is promoted to admin** · `[positive]`
+- **Given** `F-PAX` with `role = "passenger"`
+- **When** the same request is sent with `{ "role": "admin" }`
+- **Then** the response is `200` with `user.role = "admin"`
+- **And** no other field of the account changes
+
+**AC-A04-03 — The new role applies on the next request** · `[positive]` · `AC-P02-05`
+- **Given** a promoted account that is already signed in
+- **Then** its existing session is not revoked by the promotion
+- **And** operator-only routes accept it without a re-login
+- **And** passenger-only behaviour is no longer granted
+
+**AC-A04-04 — Promotion only targets passengers** · `[negative]`
+- **Given** a target whose role is already `operator` or `admin`
+- **Then** the response is `422 VALIDATION_FAILED` and the role is unchanged
+- **And** demotion to `passenger` is rejected the same way
+- **And** a `role` value outside `operator`/`admin` returns `422`
+
+**AC-A04-05 — An admin cannot promote themselves** · `[negative]` · `FR-ADM-07`
+- **Given** the acting admin's own id
+- **Then** the request is rejected (`403 FORBIDDEN`) and the role is unchanged
+
+**AC-A04-06 — Promotion is audited and admin-only** · `[authz]` · `FR-ADM-09`
+- **Given** a successful promotion
+- **Then** an `auditLogs` row records `actorId`, the role change, `targetType = "user"`, `targetId`, timestamp
+- **And** a `passenger` or `operator` calling the endpoint receives `403`
+- **Outcome:** every privileged grant is attributable to one admin.
+
+**Expected outcome:** an operator or admin account exists only because an admin promoted a passenger, and the grant is immediate and auditable.
+
+---
+
 ## 7. Booking expiration — superseded
 
 ### 7.1 What replaced it
@@ -1381,13 +1426,14 @@ These are **not** decided here. Each blocks or weakens one or more criteria.
 | UC-A-01 | User status | AC-A01-01…10 | 10 | ADM-01…03, 06, 07 | AUTH-05; AUTHZ-04…06 |
 | UC-A-02 | Manage schedules | AC-A02-01…05 | 5 | SCH-06; ADM-05 | AUTHZ-04 |
 | UC-A-03 | Review bookings | AC-A03-01…05 | 5 | ADM-04; BOOK-10 | AUTHZ-04 |
+| UC-A-04 | Promote role | AC-A04-01…06 | 6 | ADM-09 | AUTH-07 |
 | UC-S-01 | Abandon cleanup | AC-S01-01…06 | 6 | superseded SEAT/BOOK | superseded SEAT |
 | UC-S-03 | Refund ledger | AC-S03-01…09 | 9 | PAY-08 amended | D-04, D-05 |
 | — | Stations | AC-STN-01…07 | 7 | STN-01…06 | — |
 | — | Admin stats/audit | AC-ADM-01…02 | 2 | — (gap) | — |
 | — | Global | AC-G-01…10 | 10 | cross-cutting | cross-cutting |
 | — | Failure/recovery | AC-F-01…07 | 7 | NFR-REL/AVAIL | — |
-| | **Total** | | **173** | | |
+| | **Total** | | **179** | | |
 
 ### 10.2 Requirement → criterion (reverse)
 
@@ -1402,7 +1448,7 @@ These are **not** decided here. Each blocks or weakens one or more criteria.
 | `FR-PAY-*` | AC-P06-*, AC-S02-*, AC-S03-* |
 | `FR-TKT-*` | AC-P07-* |
 | `FR-DASH-*` | AC-P08-* |
-| `FR-ADM-*` | AC-A01-*, AC-A02-*, AC-A03-* |
+| `FR-ADM-*` | AC-A01-*, AC-A02-*, AC-A03-*, AC-A04-* |
 | `FR-CANC-*` | AC-P09-* (deferred) |
 | `NFR-SEC-*` | AC-G-02…10, AC-P02-02, AC-S02-06, AC-S02-13 |
 | `NFR-REL-*` | AC-S02-04, 09, 10, 12, 14; AC-F-03, 05, 06 |

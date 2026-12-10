@@ -46,8 +46,8 @@ Public
 └── /policy                Final-sale policy
 
 Auth
-├── /login
-└── /register              Role choice: Passenger | Operator
+├── /sign-in
+└── /sign-up                Passenger only — no role choice
 
 Passenger (requires auth)
 ├── /bookings              My bookings
@@ -90,8 +90,8 @@ Admin (requires auth)
 | SCR-PUB-02 | Search results | `/search` | All | P0 |
 | SCR-PUB-03 | Schedule detail | `/trains/:id` | All | P1 |
 | SCR-PUB-04 | Final-sale policy | `/policy` | All | P1 |
-| SCR-AUTH-01 | Login | `/login` | Visitor | P0 |
-| SCR-AUTH-02 | Register | `/register` | Visitor | P0 |
+| SCR-AUTH-01 | Login | `/sign-in` | Visitor | P0 |
+| SCR-AUTH-02 | Register | `/sign-up` | Visitor | P0 |
 | SCR-PAX-01 | Checkout — traveller details | `/checkout/:ref` | Passenger | P0 |
 | SCR-PAX-02 | Payment / verifying | `/payment/:ref` | Passenger | P0 |
 | SCR-PAX-03 | Booking confirmation | `/bookings/:ref?new=1` | Passenger | P0 |
@@ -290,9 +290,8 @@ flowchart TD
 | < Back            Create account |
 +----------------------------------+
 |                                  |
-|  I want to                      |
-|  ( ) Book tickets   (•) Sell    |
-|      as a passenger     capacity |
+|  New accounts start as a         |
+|  passenger account.              |
 |                                  |
 |  Full name                       |
 |  +----------------------------+  |
@@ -466,6 +465,8 @@ flowchart TD
 | (empty) No users match.          |
 +----------------------------------+
 ```
+
+> Promotion to `operator` or `admin` is offered on user detail (`SCR-ADM-03`) for `passenger` accounts only. There is no demotion control.
 
 ### SCR-ADM-01 — Admin overview (compact)
 

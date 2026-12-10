@@ -300,10 +300,11 @@ Verify: health reports DB status; invalid documents are rejected; 400/401/404/
 ```text
 Implement Sprint 1 only: US-02-01 through US-02-05.
 
-Mount better-auth with cookie sessions. Add passenger/operator registration,
+Mount better-auth with cookie sessions. Add passenger-only registration,
 login, logout, session lookup, generic credential errors, RBAC middleware,
-ownership helpers, active-account checks, a seeded admin, and immutable roles.
-Build the login and registration screens with role-aware navigation.
+ownership helpers, active-account checks, a seeded admin, and admin-only role
+promotion. Build the `/sign-in` and `/sign-up` screens with role-aware
+navigation.
 
 Do not add password recovery, email verification, or JWT. Do not commit.
 

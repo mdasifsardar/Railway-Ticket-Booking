@@ -69,7 +69,7 @@ Every error uses the same shape:
 
 ### 1.4 Roles
 
-`passenger` · `operator` · `admin` — stored on `users.role`, immutable.
+`passenger` · `operator` · `admin` — stored on `users.role`. Set to `passenger` at registration; only an admin can promote a passenger to `operator` or `admin` (§4.4).
 
 ### 1.5 Rate limits
 
@@ -141,8 +141,8 @@ sequenceDiagram
 | **Authorization** | None |
 | **Path params** | — |
 | **Query params** | — |
-| **Request body** | `{ "name": string, "email": string, "password": string, "role": "passenger" \| "operator" }` |
-| **Validation** | `name` 1–120 chars; `email` valid + lowercased + unique; `password` ≥ 8 chars; `role` restricted to `passenger`/`operator` (admin rejected) |
+| **Request body** | `{ "name": string, "email": string, "password": string, "role": "passenger" }` |
+| **Validation** | `name` 1–120 chars; `email` valid + lowercased + unique; `password` ≥ 8 chars; `role` must be `passenger` when present — `operator`, `admin`, `superadmin` and any other value are rejected |
 | **Success** | `201` → `{ "user": { "id", "name", "email", "role", "isActive" }, "session": {...} }` + session cookie |
 | **Errors** | `409 EMAIL_TAKEN`, `422 VALIDATION_FAILED`, `429 RATE_LIMITED` |
 | **Status code** | `201` |
@@ -263,7 +263,23 @@ sequenceDiagram
 | **Errors** | `401`, `403 FORBIDDEN` (target is admin/self), `404`, `422` |
 | **Status code** | `200` |
 
-> No password-reset endpoint exists by design.
+### 4.4 `PATCH /api/admin/users/{id}/role`
+
+| Field | Value |
+|---|---|
+| **Method** | `PATCH` |
+| **Endpoint** | `/api/admin/users/{id}/role` |
+| **Authentication** | Session cookie |
+| **Authorization** | `admin` |
+| **Path params** | `id` — user ObjectId |
+| **Query params** | — |
+| **Request body** | `{ "role": "operator" \| "admin" }` |
+| **Validation** | Target must exist and must currently be a `passenger`; actor cannot target self; `role` must be `operator` or `admin` |
+| **Success** | `200` → `{ "id", "role", "updatedAt" }`; audit log written; the new role applies on the target's next request, with no new session |
+| **Errors** | `401`, `403 FORBIDDEN` (self), `404 NOT_FOUND`, `422 VALIDATION_FAILED` (target not a passenger, unknown role) |
+| **Status code** | `200` |
+
+> No password-reset endpoint exists by design. A role can change only through this promotion endpoint: `passenger` → `operator` or `admin`, never downward.
 
 ---
 

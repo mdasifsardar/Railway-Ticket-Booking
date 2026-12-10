@@ -307,7 +307,7 @@ sequenceDiagram
 |---|---|---|
 | Cookie, not bearer header | httpOnly + Secure + SameSite=Lax | Token unreachable from JavaScript |
 | Session store | better-auth sessions in MongoDB | Logout and deactivation revoke immediately |
-| Role source | `users.role`, immutable | Prevents privilege escalation (`BR-AUTHZ-05`) |
+| Role source | `users.role`, read from the account on every request and changed only by admin promotion (`FR-ADM-09`) | Prevents privilege escalation (`BR-AUTHZ-05`) |
 | Deactivation | Re-checked from the user row on each request | A valid cookie is not enough (`BR-AUTH-05`) |
 | CSRF | SameSite=Lax + `Origin` allow-list in `trustedOrigins` | No separate token store needed |
 | No verification / reset | Registration signs the user in immediately | Matches `FR-AUTH-08`; UI omits those paths |
