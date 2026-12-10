@@ -3,7 +3,7 @@ import { AuthShell } from "@/components/auth/auth-shell"
 import { SignUpForm } from "./sign-up-form"
 
 export const metadata: Metadata = {
-  title: "Create your account — Railbondhu",
+  title: "Create your account — RailBondhu",
   description:
     "Create a passenger account to book intercity train tickets across Bangladesh.",
 }

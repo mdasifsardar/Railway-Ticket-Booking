@@ -38,7 +38,7 @@ function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
             : "text-[0.95rem] font-semibold tracking-tight text-foreground"
         }
       >
-        Railbondhu
+        RailBondhu
       </span>
     </span>
   )
