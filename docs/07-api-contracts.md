@@ -391,6 +391,42 @@ sequenceDiagram
 
 ## 7. Schedule and search endpoints
 
+### 7.0 `GET /api/v1/trains/upcoming` — public upcoming train list
+
+This public endpoint returns future train records across all operators. Optional
+route and journey-date filters narrow the list. If all filters are omitted, it
+returns all upcoming trains; the search page count reflects the returned list.
+
+| Field | Value |
+|---|---|
+| **Method** | `GET` |
+| **Endpoint** | `/api/v1/trains/upcoming` |
+| **Authentication** | Public |
+| **Authorization** | None |
+| **Path params** | — |
+| **Query params** | `origin` (station name substring, case-insensitive), `destination` (station name substring, case-insensitive), and `date` (`YYYY-MM-DD`, Asia/Dhaka); each is optional |
+| **Request body** | — |
+| **Validation** | Origin and destination are 1–120 characters and must differ when both are supplied; date must be today or later in Asia/Dhaka; returns future departures only and excludes records explicitly marked inactive; results sorted by departure time ascending. The server computes `durationMinutes`, `seatsAvailable`, and `isSoldOut`; `meta.total` equals the result count. |
+| **Success** | `200` → `{ "data": [{ "id", "name", "number", "origin", "destination", "departureTime", "arrivalTime", "durationMinutes", "timeZone", "fare", "capacity", "confirmedCount", "seatsAvailable", "isSoldOut", "createdAt", "updatedAt" }], "meta": { "total": number } }` |
+| **Errors** | `500 INTERNAL` |
+| **Status code** | `200` |
+
+### 7.0.1 `GET /api/v1/trains/upcoming/{id}` — public train detail
+
+| Field | Value |
+|---|---|
+| **Method** | `GET` |
+| **Endpoint** | `/api/v1/trains/upcoming/{id}` |
+| **Authentication** | Public |
+| **Authorization** | None |
+| **Path params** | `id` — train id |
+| **Query params** | — |
+| **Request body** | — |
+| **Validation** | Valid id; train is active and has a future departure |
+| **Success** | `200` → `{ "data": { "id", "name", "number", "origin", "destination", "departureTime", "arrivalTime", "durationMinutes", "timeZone", "fare", "capacity", "confirmedCount", "seatsAvailable", "isSoldOut", "createdAt", "updatedAt" } }` |
+| **Errors** | `400 INVALID_ID`, `404 NOT_FOUND`, `500 INTERNAL` |
+| **Status code** | `200` |
+
 ### 7.1 `GET /api/schedules` — train search
 
 | Field | Value |

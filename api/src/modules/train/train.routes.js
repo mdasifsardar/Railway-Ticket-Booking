@@ -2,6 +2,8 @@ import express from "express";
 
 import { authenticate, authorize } from "../../middleware/auth.js";
 import {
+  getPublicUpcomingTrains,
+  getPublicUpcomingTrain,
   getTrain,
   getTrains,
   patchTrain,
@@ -10,6 +12,10 @@ import {
 } from "./train.controller.js";
 
 export const trainRouter = express.Router();
+
+// Public upcoming trains. Route and journey-date filters are optional.
+trainRouter.get("/upcoming", getPublicUpcomingTrains);
+trainRouter.get("/upcoming/:id", getPublicUpcomingTrain);
 
 // Every train route needs a signed-in operator (or admin).
 trainRouter.use(authenticate, authorize("operator", "admin"));

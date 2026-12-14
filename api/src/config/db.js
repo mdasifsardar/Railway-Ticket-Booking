@@ -8,8 +8,8 @@ export async function connectToMongoDB() {
     await client.connect();
     console.log("You successfully connected to MongoDB!");
     return client;
-  } catch (err) {
-    console.dir(err);
+  } catch {
+    console.error("Could not connect to MongoDB.");
   }
 }
 

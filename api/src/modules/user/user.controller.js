@@ -14,8 +14,6 @@ export async function getUsers(req, res) {
   } catch (error) {
     console.error("Could not load users:", error);
     sendError(res, 500, "INTERNAL", "Could not load users.");
-
-    res.status(500);
   }
 }
 

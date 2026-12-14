@@ -6,6 +6,12 @@ function toIsoString(value) {
 }
 
 export function toTrainJson(train) {
+  const departureTime = new Date(train.departureTime);
+  const arrivalTime = new Date(train.arrivalTime);
+  const capacity = Number(train.capacity ?? 100);
+  const confirmedCount = Number(train.confirmedCount ?? 0);
+  const seatsAvailable = Math.max(0, capacity - confirmedCount);
+
   return {
     id: train._id.toString(),
     name: train.name,
@@ -16,11 +22,28 @@ export function toTrainJson(train) {
     arrivalTime: toIsoString(train.arrivalTime),
     timeZone: train.timeZone,
     fare: train.fare,
-    capacity: train.capacity,
-    confirmedCount: train.confirmedCount ?? 0,
+    capacity,
+    confirmedCount,
+    durationMinutes: Math.max(
+      0,
+      Math.round((arrivalTime.getTime() - departureTime.getTime()) / 60_000),
+    ),
+    seatsAvailable,
+    isSoldOut: seatsAvailable === 0,
     createdAt: toIsoString(train.createdAt),
     updatedAt: toIsoString(train.updatedAt),
   };
+}
+
+function toPartialNamePattern(value) {
+  const specialCharacters = ".*+?^$(){}|[]\\"
+  const escapedValue = [...value]
+    .map((character) =>
+      specialCharacters.includes(character) ? `\\${character}` : character,
+    )
+    .join("")
+
+  return new RegExp(escapedValue, "i")
 }
 
 export async function listTrains(ownerId) {
@@ -30,6 +53,41 @@ export async function listTrains(ownerId) {
     .toArray();
 
   return trains.map(toTrainJson);
+}
+
+export async function listPublicUpcomingTrains(filters = {}) {
+  const departureTime = { $gt: new Date() }
+  const query = {
+    departureTime,
+    isActive: { $ne: false },
+  }
+
+  if (filters.origin) query.origin = toPartialNamePattern(filters.origin)
+  if (filters.destination) {
+    query.destination = toPartialNamePattern(filters.destination)
+  }
+
+  if (filters.dateStart && filters.dateEnd) {
+    departureTime.$gte = filters.dateStart
+    departureTime.$lt = filters.dateEnd
+  }
+
+  const trains = await trainCollection
+    .find(query)
+    .sort({ departureTime: 1 })
+    .toArray();
+
+  return trains.map(toTrainJson);
+}
+
+export async function findPublicUpcomingTrain(id) {
+  const train = await trainCollection.findOne({
+    _id: new ObjectId(id),
+    departureTime: { $gt: new Date() },
+    isActive: { $ne: false },
+  });
+
+  return train ? toTrainJson(train) : null;
 }
 
 export async function findTrain(ownerId, id) {

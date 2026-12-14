@@ -3,12 +3,13 @@ import { ObjectId } from "mongodb";
 import {
   createTrain,
   deleteTrain,
+  findPublicUpcomingTrain,
   findTrain,
+  listPublicUpcomingTrains,
   listTrains,
   toTrainJson,
   updateTrain,
 } from "./train.service.js";
-
 const EDITABLE_FIELDS = [
   "name",
   "number",
@@ -38,55 +39,79 @@ function sendValidationError(res, fields) {
 function isText(value, maxLength) {
   return (
     typeof value === "string" &&
-    value.trim().length >= 1 &&
+    value.trim().length > 0 &&
     value.trim().length <= maxLength
   );
 }
 
 function parseDate(value) {
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : value;
-  }
-
-  if (typeof value !== "string") {
+  if (!(value instanceof Date) && typeof value !== "string") {
     return null;
   }
 
-  const date = new Date(value);
-
+  const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function isWholeNumber(value) {
+function isPositiveInteger(value) {
   return Number.isInteger(value) && value >= 1;
+}
+
+function formatDhakaDate(date) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const dateParts = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value]),
+  );
+
+  return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+}
+
+function getDhakaDateRange(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+
+  const calendarDate = new Date(`${value}T00:00:00.000Z`);
+
+  if (
+    Number.isNaN(calendarDate.getTime()) ||
+    calendarDate.toISOString().slice(0, 10) !== value ||
+    value < formatDhakaDate(new Date())
+  ) {
+    return null;
+  }
+
+  const start = new Date(`${value}T00:00:00.000+06:00`);
+
+  return {
+    start,
+    end: new Date(start.getTime() + 24 * 60 * 60 * 1000),
+  };
 }
 
 function readTrainValues(body) {
   const values = {};
-  const fields = {};
+  const errors = {};
 
-  if (isText(body.name, 120)) {
-    values.name = body.name.trim();
-  } else {
-    fields.name = "Train name must be 1–120 characters.";
-  }
+  const textFields = [
+    ["name", 120, "Train name must be 1–120 characters."],
+    ["number", 20, "Train number must be 1–20 characters."],
+    ["origin", 120, "Origin must be 1–120 characters."],
+    ["destination", 120, "Destination must be 1–120 characters."],
+    ["timeZone", 64, "Time zone must be 1–64 characters."],
+  ];
 
-  if (isText(body.number, 20)) {
-    values.number = body.number.trim();
-  } else {
-    fields.number = "Train number must be 1–20 characters.";
-  }
-
-  if (isText(body.origin, 120)) {
-    values.origin = body.origin.trim();
-  } else {
-    fields.origin = "Origin must be 1–120 characters.";
-  }
-
-  if (isText(body.destination, 120)) {
-    values.destination = body.destination.trim();
-  } else {
-    fields.destination = "Destination must be 1–120 characters.";
+  for (const [field, maxLength, message] of textFields) {
+    if (isText(body[field], maxLength)) {
+      values[field] = body[field].trim();
+    } else {
+      errors[field] = message;
+    }
   }
 
   if (
@@ -94,23 +119,22 @@ function readTrainValues(body) {
     values.destination &&
     values.origin.toLowerCase() === values.destination.toLowerCase()
   ) {
-    fields.destination = "Destination must be different from origin.";
+    errors.destination = "Destination must be different from origin.";
   }
 
   const departureTime = parseDate(body.departureTime);
+  const arrivalTime = parseDate(body.arrivalTime);
 
-  if (!departureTime) {
-    fields.departureTime = "Departure time must be a valid date.";
-  } else if (departureTime <= new Date()) {
-    fields.departureTime = "Departure time must be in the future.";
+  if (!departureTime || departureTime <= new Date()) {
+    errors.departureTime = !departureTime
+      ? "Departure time must be a valid date."
+      : "Departure time must be in the future.";
   } else {
     values.departureTime = departureTime;
   }
 
-  const arrivalTime = parseDate(body.arrivalTime);
-
   if (!arrivalTime) {
-    fields.arrivalTime = "Arrival time must be a valid date.";
+    errors.arrivalTime = "Arrival time must be a valid date.";
   } else {
     values.arrivalTime = arrivalTime;
   }
@@ -120,28 +144,58 @@ function readTrainValues(body) {
     values.arrivalTime &&
     values.arrivalTime <= values.departureTime
   ) {
-    fields.arrivalTime = "Arrival time must be after departure time.";
+    errors.arrivalTime = "Arrival time must be after departure time.";
   }
 
-  if (isText(body.timeZone, 64)) {
-    values.timeZone = body.timeZone.trim();
-  } else {
-    fields.timeZone = "Time zone must be 1–64 characters.";
+  for (const field of ["fare", "capacity"]) {
+    if (isPositiveInteger(body[field])) {
+      values[field] = body[field];
+    } else {
+      errors[field] =
+        field === "fare"
+          ? "Fare must be a whole number of at least 1 BDT."
+          : "Capacity must be a whole number of at least 1.";
+    }
   }
 
-  if (isWholeNumber(body.fare)) {
-    values.fare = body.fare;
-  } else {
-    fields.fare = "Fare must be a whole number of at least 1 BDT.";
+  return { values, errors };
+}
+
+function readUpcomingTrainFilters(query) {
+  const values = {};
+  const errors = {};
+
+  for (const field of ["origin", "destination"]) {
+    if (query[field] === undefined) continue;
+
+    if (isText(query[field], 120)) {
+      values[field] = query[field].trim();
+    } else {
+      errors[field] = `${field} must be 1–120 characters.`;
+    }
   }
 
-  if (isWholeNumber(body.capacity)) {
-    values.capacity = body.capacity;
-  } else {
-    fields.capacity = "Capacity must be a whole number of at least 1.";
+  if (
+    values.origin &&
+    values.destination &&
+    values.origin.toLowerCase() === values.destination.toLowerCase()
+  ) {
+    errors.destination = "Destination must be different from origin.";
   }
 
-  return { values, fields };
+  if (query.date !== undefined) {
+    const dateRange = getDhakaDateRange(query.date);
+
+    if (!dateRange) {
+      errors.date =
+        "Journey date must be a valid date today or later in Asia/Dhaka.";
+    } else {
+      values.dateStart = dateRange.start;
+      values.dateEnd = dateRange.end;
+    }
+  }
+
+  return { values, errors };
 }
 
 export async function getTrains(req, res) {
@@ -151,6 +205,46 @@ export async function getTrains(req, res) {
   } catch (error) {
     console.error("Could not load trains:", error);
     sendError(res, 500, "INTERNAL", "Could not load trains.");
+  }
+}
+
+export async function getPublicUpcomingTrains(req, res) {
+  const { values: filters, errors } = readUpcomingTrainFilters(req.query);
+
+  if (Object.keys(errors).length > 0) {
+    sendValidationError(res, errors);
+    return;
+  }
+
+  try {
+    const trains = await listPublicUpcomingTrains(filters);
+    res.json({ data: trains, meta: { total: trains.length } });
+  } catch (error) {
+    console.error("Could not load upcoming trains:", error);
+    sendError(res, 500, "INTERNAL", "Could not load upcoming trains.");
+  }
+}
+
+export async function getPublicUpcomingTrain(req, res) {
+  const { id } = req.params;
+
+  if (!ObjectId.isValid(id)) {
+    sendError(res, 400, "INVALID_ID", "Train id is not valid.");
+    return;
+  }
+
+  try {
+    const train = await findPublicUpcomingTrain(id);
+
+    if (!train) {
+      sendError(res, 404, "NOT_FOUND", "Train not found.");
+      return;
+    }
+
+    res.json({ data: train });
+  } catch (error) {
+    console.error("Could not load the upcoming train:", error);
+    sendError(res, 500, "INTERNAL", "Could not load the train.");
   }
 }
 
@@ -178,10 +272,10 @@ export async function getTrain(req, res) {
 }
 
 export async function postTrain(req, res) {
-  const { values, fields } = readTrainValues(req.body ?? {});
+  const { values, errors } = readTrainValues(req.body ?? {});
 
-  if (Object.keys(fields).length > 0) {
-    sendValidationError(res, fields);
+  if (Object.keys(errors).length > 0) {
+    sendValidationError(res, errors);
     return;
   }
 
@@ -218,7 +312,7 @@ export async function patchTrain(req, res) {
       return;
     }
 
-    const { values, fields } = readTrainValues({
+    const { values, errors } = readTrainValues({
       name: body.name ?? train.name,
       number: body.number ?? train.number,
       origin: body.origin ?? train.origin,
@@ -231,12 +325,12 @@ export async function patchTrain(req, res) {
     });
 
     if (values.capacity < (train.confirmedCount ?? 0)) {
-      fields.capacity =
+      errors.capacity =
         "Capacity cannot be lower than the already confirmed seats.";
     }
 
-    if (Object.keys(fields).length > 0) {
-      sendValidationError(res, fields);
+    if (Object.keys(errors).length > 0) {
+      sendValidationError(res, errors);
       return;
     }
 

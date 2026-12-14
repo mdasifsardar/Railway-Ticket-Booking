@@ -17,7 +17,7 @@ import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
 const navLinks = [
-  { label: "Search trains", href: "#" },
+  { label: "Search trains", href: "/search" },
   { label: "Popular routes", href: "#" },
   { label: "How it works", href: "#" },
   { label: "Help", href: "#" },
