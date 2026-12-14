@@ -30,7 +30,7 @@ export default async function SearchPage({ searchParams }) {
         aria-label="Train search"
         className="min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_top,rgba(0,91,57,0.08),transparent_55%)] md:min-h-[calc(100svh-4.5rem)]"
       >
-        <div className="mx-auto max-w-5xl px-4 pt-8">
+        <div className="mx-auto max-w-6xl px-4 pt-8">
           <p
             aria-live="polite"
             className="rounded-lg border border-[#005b39]/15 bg-white px-5 py-3 text-sm font-medium text-[#005b39] shadow-sm"
@@ -50,7 +50,7 @@ export default async function SearchPage({ searchParams }) {
           }}
         />
         {trainLoadFailed ? (
-          <p className="mx-auto mt-8 max-w-5xl px-4 text-sm text-gray-600">
+          <p className="mx-auto mt-8 max-w-6xl px-4 text-sm text-gray-600">
             Train details could not be loaded. Please try again shortly.
           </p>
         ) : (

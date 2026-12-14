@@ -9,7 +9,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
 
-export function SignInForm() {
+export function SignInForm({ callbackURL = "/", signUpHref = "/sign-up" }) {
   //        State
   const [showPassword, setShowPassword] = useState(false)
 
@@ -22,9 +22,9 @@ export function SignInForm() {
       password: String(formData.get("password")),
     }
 
-    const { data, error } = await authClient.signIn.email({
+    await authClient.signIn.email({
       ...user,
-      callbackURL: "/",
+      callbackURL,
     })
   }
 
@@ -94,7 +94,7 @@ export function SignInForm() {
       <p className="mt-6 text-sm text-muted-foreground">
         New to RailBondhu?{" "}
         <Link
-          href="/sign-up"
+          href={signUpHref}
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
           Create an account

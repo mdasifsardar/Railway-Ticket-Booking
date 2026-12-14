@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
 
-export function SignUpForm() {
+export function SignUpForm({ callbackURL = "/", signInHref = "/sign-in" }) {
   const [showPassword, setShowPassword] = useState(false)
 
   const handleSignUp = async (e) => {
@@ -25,14 +25,10 @@ export function SignUpForm() {
       password: String(formData.get("password")),
     }
 
-    console.log("After submit form =>", data)
-
-    const { data: userData, error } = await authClient.signUp.email({
+    await authClient.signUp.email({
       ...data,
-      callbackURL: "/",
+      callbackURL,
     })
-
-    console.log(userData)
   }
 
   return (
@@ -128,7 +124,7 @@ export function SignUpForm() {
       <p className="mt-6 text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link
-          href="/sign-in"
+          href={signInHref}
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
           Log in

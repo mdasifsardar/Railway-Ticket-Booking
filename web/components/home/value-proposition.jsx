@@ -1,7 +1,7 @@
 export default function ValueProposition() {
   return (
     <section className="bg-[#0B5E38] text-white pt-36 pb-24 -mt-16">
-      <div className="max-w-5xl mx-auto px-4">
+      <div className="mx-auto max-w-6xl px-4">
         {/* Section header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
           <div>

@@ -44,7 +44,7 @@ export default function SearchWidget({
 
   return (
     <section
-      className={`relative z-20 mx-auto max-w-5xl px-4 ${overlapHero ? "-mt-24" : "mt-10"}`}
+      className={`relative z-20 mx-auto max-w-6xl px-4 ${overlapHero ? "-mt-24" : "mt-10"}`}
     >
       {/* Floating card */}
       <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-md">

@@ -81,7 +81,7 @@ export function ScheduleForm() {
   }
 
   return (
-    <div className="max-w-2xl rounded-xl border bg-background p-6">
+    <div className="mx-auto max-w-6xl rounded-xl border bg-background p-6">
       <form onSubmit={handleSubmit}>
         <FieldGroup>
           <div className="grid gap-5 sm:grid-cols-2">

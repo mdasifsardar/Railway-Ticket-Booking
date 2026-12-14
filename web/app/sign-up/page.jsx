@@ -7,10 +7,30 @@ export const metadata = {
     "Create a passenger account to book intercity train tickets across Bangladesh.",
 }
 
-export default function SignUpPage() {
+function getSafeCallbackURL(value) {
+  if (
+    typeof value === "string" &&
+    value.startsWith("/") &&
+    !value.startsWith("//") &&
+    !value.includes("\\")
+  ) {
+    return value
+  }
+
+  return "/"
+}
+
+export default async function SignUpPage({ searchParams }) {
+  const params = await searchParams
+  const callbackURL = getSafeCallbackURL(params?.callbackURL)
+  const signInHref =
+    callbackURL === "/"
+      ? "/sign-in"
+      : `/sign-in?callbackURL=${encodeURIComponent(callbackURL)}`
+
   return (
     <AuthShell>
-      <SignUpForm />
+      <SignUpForm callbackURL={callbackURL} signInHref={signInHref} />
     </AuthShell>
   )
 }

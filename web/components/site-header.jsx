@@ -43,7 +43,7 @@ export function SiteHeader() {
 
   return (
     <header className="border-b border-border bg-background">
-      <div className="mx-auto grid h-16 max-w-[78rem] grid-cols-[1fr_auto_1fr] items-center gap-6 px-5 sm:px-8 md:h-[4.5rem]">
+      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 md:h-[4.5rem]">
         <Link
           href="/"
           className="flex w-fit items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/30"

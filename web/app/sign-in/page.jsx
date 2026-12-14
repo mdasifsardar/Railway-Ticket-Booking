@@ -6,10 +6,30 @@ export const metadata = {
   description: "Log in to your RailBondhu account.",
 }
 
-export default function SignInPage() {
+function getSafeCallbackURL(value) {
+  if (
+    typeof value === "string" &&
+    value.startsWith("/") &&
+    !value.startsWith("//") &&
+    !value.includes("\\")
+  ) {
+    return value
+  }
+
+  return "/"
+}
+
+export default async function SignInPage({ searchParams }) {
+  const params = await searchParams
+  const callbackURL = getSafeCallbackURL(params?.callbackURL)
+  const signUpHref =
+    callbackURL === "/"
+      ? "/sign-up"
+      : `/sign-up?callbackURL=${encodeURIComponent(callbackURL)}`
+
   return (
     <AuthShell>
-      <SignInForm />
+      <SignInForm callbackURL={callbackURL} signUpHref={signUpHref} />
     </AuthShell>
   )
 }

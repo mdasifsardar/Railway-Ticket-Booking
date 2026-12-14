@@ -1,25 +1,16 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import {
   formatTrainDateTime,
   formatTrainDuration,
   formatTrainFare,
 } from "@/lib/train-format"
+import BookTrainButton from "@/components/booking/book-train-button"
 
 export default function TrainResults({ trains }) {
-  const router = useRouter()
-
-  function selectTrain(trainId) {
-    const returnTo = `${window.location.pathname}${window.location.search}`
-    const query = new URLSearchParams({ returnTo })
-
-    router.push(`/trains/${encodeURIComponent(trainId)}?${query.toString()}`)
-  }
-
   if (trains.length === 0) {
     return (
-      <section className="mx-auto mt-8 max-w-5xl px-4">
+      <section className="mx-auto mt-8 max-w-6xl px-4">
         <div className="rounded-xl border border-dashed border-gray-300 bg-white/70 px-6 py-12 text-center">
           <h2 className="text-lg font-semibold text-gray-900">
             No trains found
@@ -33,7 +24,7 @@ export default function TrainResults({ trains }) {
   }
 
   return (
-    <section className="mx-auto mt-8 max-w-5xl px-4 pb-12">
+    <section className="mx-auto mt-8 max-w-6xl px-4 pb-12">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <h2 className="text-lg font-semibold text-gray-900">
           Available trains
@@ -107,14 +98,13 @@ export default function TrainResults({ trains }) {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
+                  <BookTrainButton
+                    trainId={train.id}
                     disabled={soldOut}
-                    onClick={() => selectTrain(train.id)}
                     className="rounded-lg bg-[#005b39] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#00472d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005b39] disabled:cursor-not-allowed disabled:bg-gray-300"
                   >
-                    {soldOut ? "Sold out" : "Select train"}
-                  </button>
+                    {soldOut ? "Sold out" : "Book train"}
+                  </BookTrainButton>
                 </div>
               </div>
             </li>

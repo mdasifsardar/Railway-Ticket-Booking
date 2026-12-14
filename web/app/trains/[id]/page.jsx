@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { SiteHeader } from "@/components/site-header"
+import BookTrainButton from "@/components/booking/book-train-button"
 import { fetchUpcomingTrain } from "@/lib/trains-api"
 import {
   formatTrainDateTime,
@@ -35,8 +36,8 @@ export default async function TrainDetailPage({ params, searchParams }) {
   return (
     <div className="min-h-screen bg-[#f7f9f8]">
       <SiteHeader />
-      <main className="min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_top,rgba(0,91,57,0.08),transparent_55%)] px-4 py-8 md:min-h-[calc(100svh-4.5rem)] md:py-12">
-        <div className="mx-auto max-w-3xl">
+      <main className="min-h-[calc(100svh-4rem)] bg-[radial-gradient(ellipse_at_top,rgba(0,91,57,0.08),transparent_55%)] py-8 md:min-h-[calc(100svh-4.5rem)] md:py-12">
+        <div className="mx-auto max-w-6xl px-4">
           <Link
             href={returnTo}
             className="inline-flex items-center gap-2 text-sm font-medium text-[#005b39] hover:underline"
@@ -108,6 +109,16 @@ export default async function TrainDetailPage({ params, searchParams }) {
                   ? `${train.seatsAvailable} seats currently available. Availability can change; seats are allocated after verified payment.`
                   : "This train is sold out."}
               </p>
+
+              {train.seatsAvailable > 0 ? (
+                <BookTrainButton
+                  trainId={train.id}
+                  returnTo={returnTo}
+                  className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#005b39] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00472d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005b39]"
+                >
+                  Continue to passenger details
+                </BookTrainButton>
+              ) : null}
             </article>
           ) : (
             <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
