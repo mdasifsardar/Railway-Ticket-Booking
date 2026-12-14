@@ -1,13 +1,17 @@
-// Small fetch wrapper for the Express API in the root "api" folder.
-// It runs on the Next.js server only (pages and server actions),
-// so the browser never talks to the Express server directly.
-const API_URL = process.env.API_URL ?? "http://localhost:5000"
+import { headers } from "next/headers"
 
+const API_URL = process.env.API_URL || "http://localhost:5000"
+
+// The Express API is a separate deployment, so the better-auth cookie is
+// forwarded by hand. Server components and server actions call this.
 export async function apiFetch(path, init) {
+  const cookie = (await headers()).get("cookie") ?? ""
+
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
       "content-type": "application/json",
+      cookie,
       ...init?.headers,
     },
     cache: "no-store",

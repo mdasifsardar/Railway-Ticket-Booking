@@ -30,18 +30,15 @@ export default async function DashboardLayout({ children }) {
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r bg-sidebar lg:flex">
         <div className="flex h-16 items-center border-b px-5">
           <Link
-            href="/dashboard"
+            href="/"
             className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-[0.65rem] bg-primary text-primary-foreground">
               <TrainFront className="size-4.5" aria-hidden="true" />
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold tracking-tight">
+              <span className="text-md font-semibold tracking-tight">
                 RailBondhu
-              </span>
-              <span className="text-[0.65rem] font-medium tracking-wider text-muted-foreground uppercase">
-                Dashboard
               </span>
             </span>
           </Link>

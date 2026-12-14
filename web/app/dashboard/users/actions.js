@@ -1,7 +1,6 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-
 import { getRole, isRole } from "@/lib/roles"
 import { getSession } from "@/lib/session"
 import { patchUserRole } from "@/lib/users-api"
@@ -16,8 +15,6 @@ export async function updateUserRole(_previousState, formData) {
     }
   }
 
-  // Only admins can change roles. The Express API still needs its own
-  // admin check (see the TODO in api/src/modules/user/user.controller.js).
   if (getRole(session.user.role) !== "admin") {
     return { status: "error", message: "Only admins can change roles." }
   }

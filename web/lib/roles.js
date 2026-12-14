@@ -1,11 +1,9 @@
-// Role helpers shared by server and client code.
-export const ROLES = ["passenger", "operator", "admin"]
+export const roles = ["passenger", "operator", "admin"]
 
-export function isRole(value) {
-  return value === "passenger" || value === "operator" || value === "admin"
+export const isRole = (value) => {
+  return roles.includes(value)
 }
 
-// Anything unknown falls back to the safest role.
-export function getRole(value) {
+export const getRole = (value) => {
   return isRole(value) ? value : "passenger"
 }

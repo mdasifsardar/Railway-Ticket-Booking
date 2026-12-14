@@ -3,42 +3,38 @@ import { ObjectId } from "mongodb";
 import { isUserRole } from "./user.model.js";
 import { changeUserRole, listUsers } from "./user.service.js";
 
-// GET /api/v1/users
-export async function getUsers(_req, res) {
+function sendError(res, status, code, message) {
+  res.status(status).json({ error: { code, message } });
+}
+
+export async function getUsers(req, res) {
   try {
     const users = await listUsers();
-    res.json({ data: users });
+    res.json(users);
   } catch (error) {
     console.error("Could not load users:", error);
-    res.status(500).json({
-      error: { code: "INTERNAL", message: "Could not load users." },
-    });
+    sendError(res, 500, "INTERNAL", "Could not load users.");
+
+    res.status(500);
   }
 }
 
-// PATCH /api/v1/users/:id/role
-//
-// TODO: protect this route with an admin session once auth is shared
-// with this Express API. The Next.js dashboard already hides it from
-// non-admins, but an API must never rely on the UI for that.
 export async function patchUserRole(req, res) {
-  const id = req.params.id;
+  const { id } = req.params;
   const role = req.body?.role;
 
-  if (typeof id !== "string" || !ObjectId.isValid(id)) {
-    res.status(400).json({
-      error: { code: "INVALID_ID", message: "User id is not valid." },
-    });
+  if (!ObjectId.isValid(id)) {
+    sendError(res, 400, "INVALID_ID", "User id is not valid.");
     return;
   }
 
   if (!isUserRole(role)) {
-    res.status(422).json({
-      error: {
-        code: "VALIDATION_FAILED",
-        message: "Role must be passenger, operator or admin.",
-      },
-    });
+    sendError(
+      res,
+      422,
+      "VALIDATION_FAILED",
+      "Role must be passenger, operator or admin.",
+    );
     return;
   }
 
@@ -46,9 +42,7 @@ export async function patchUserRole(req, res) {
     const user = await changeUserRole(id, role);
 
     if (!user) {
-      res.status(404).json({
-        error: { code: "NOT_FOUND", message: "User not found." },
-      });
+      sendError(res, 404, "NOT_FOUND", "User not found.");
       return;
     }
 
@@ -62,8 +56,6 @@ export async function patchUserRole(req, res) {
     });
   } catch (error) {
     console.error("Could not change the user role:", error);
-    res.status(500).json({
-      error: { code: "INTERNAL", message: "Could not change the user role." },
-    });
+    sendError(res, 500, "INTERNAL", "Could not change the user role.");
   }
 }

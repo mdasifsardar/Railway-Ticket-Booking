@@ -13,7 +13,7 @@ export default async function DashboardUsersPage() {
   let error = null
 
   try {
-    users = (await fetchUsers()).data
+    users = await fetchUsers()
   } catch (loadError) {
     error =
       loadError instanceof Error ? loadError.message : "Could not load users."

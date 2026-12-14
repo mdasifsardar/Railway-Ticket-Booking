@@ -1,5 +1,4 @@
 import { ObjectId } from "mongodb";
-
 import { userCollection } from "./user.model.js";
 
 // Only the fields the dashboard needs are sent to the frontend.
@@ -14,7 +13,7 @@ export async function listUsers() {
     name: user.name,
     email: user.email,
     role: user.role ?? "passenger",
-    createdAt: user.createdAt ? user.createdAt.toISOString() : null,
+    createdAt: user.createdAt,
   }));
 }
 
@@ -25,6 +24,6 @@ export async function changeUserRole(id, role) {
     {
       returnDocument: "after",
       projection: { name: 1, email: 1, role: 1 },
-    }
+    },
   );
 }
